@@ -1,0 +1,154 @@
+[
+ {
+  "line": "export FOO=bar",
+  "expected": "bash"
+ },
+ {
+  "line": "FOO=bar make build",
+  "expected": "bash"
+ },
+ {
+  "line": "sudo apt install git",
+  "expected": "bash"
+ },
+ {
+  "line": "grep -rn TODO src | wc -l",
+  "expected": "bash"
+ },
+ {
+  "line": "ls -la | grep x",
+  "expected": "bash"
+ },
+ {
+  "line": "find . -name '*.log' 2>/dev/null",
+  "expected": "bash"
+ },
+ {
+  "line": "if [[ -f a ]]; then echo hi; fi",
+  "expected": "bash"
+ },
+ {
+  "line": "for i in 1 2 3; do echo $i; done",
+  "expected": "bash"
+ },
+ {
+  "line": "echo $((1+2))",
+  "expected": "bash"
+ },
+ {
+  "line": "echo `date`",
+  "expected": "bash"
+ },
+ {
+  "line": "[ $a -eq 1 ] && echo yes",
+  "expected": "bash"
+ },
+ {
+  "line": "chmod +x run.sh",
+  "expected": "bash"
+ },
+ {
+  "line": "rm -rf build",
+  "expected": "bash"
+ },
+ {
+  "line": "cat file.txt > out.txt 2>&1",
+  "expected": "neutral"
+ },
+ {
+  "line": "echo $PATH",
+  "expected": "bash"
+ },
+ {
+  "line": "Get-ChildItem -Recurse",
+  "expected": "powershell"
+ },
+ {
+  "line": "Get-ChildItem -Recurse | Where-Object {$_.Length -gt 1MB}",
+  "expected": "powershell"
+ },
+ {
+  "line": "echo $env:PATH",
+  "expected": "powershell"
+ },
+ {
+  "line": "$env:FOO = 'x'",
+  "expected": "powershell"
+ },
+ {
+  "line": "if ($x -eq 1) { Write-Host hi }",
+  "expected": "powershell"
+ },
+ {
+  "line": "gci | ? { $_.PSIsContainer }",
+  "expected": "powershell"
+ },
+ {
+  "line": "$a = @(1,2,3)",
+  "expected": "powershell"
+ },
+ {
+  "line": "[int]$x = 5",
+  "expected": "powershell"
+ },
+ {
+  "line": "Set-Location C:\\Dev",
+  "expected": "powershell"
+ },
+ {
+  "line": "ls -Recurse",
+  "expected": "powershell"
+ },
+ {
+  "line": "Get-Process | ForEach-Object { $_.Name }",
+  "expected": "powershell"
+ },
+ {
+  "line": "$x -like 'a*'",
+  "expected": "powershell"
+ },
+ {
+  "line": "cd foo",
+  "expected": "neutral"
+ },
+ {
+  "line": "pwd",
+  "expected": "neutral"
+ },
+ {
+  "line": "ls",
+  "expected": "neutral"
+ },
+ {
+  "line": "cat file.txt",
+  "expected": "neutral"
+ },
+ {
+  "line": "echo hello",
+  "expected": "neutral"
+ },
+ {
+  "line": "echo $HOME",
+  "expected": "neutral"
+ },
+ {
+  "line": "cd $PWD",
+  "expected": "neutral"
+ },
+ {
+  "line": "mkdir x && cd x",
+  "expected": "neutral"
+ },
+ {
+  "line": "git status",
+  "expected": "neutral"
+ },
+ {
+  "line": "",
+  "expected": "neutral"
+ },
+ {
+  "line": "find . -name \"*.js\" -not -path \"./node_modules/*\"",
+  "expected": "bash"
+ }
+]

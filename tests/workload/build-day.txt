@@ -1,0 +1,53 @@
+# Build and release: env vars, functions, loops, archive, checksums.
+export APP=demo
+
+export VERSION=1.2.3
+
+echo "$APP-$VERSION"
+
+mkdir -p build/src dist
+
+printf 'one\n' > build/src/a.txt
+
+printf 'two\n' > build/src/b.txt
+
+for f in build/src/*.txt; do echo "bundling $f"; done
+
+cat build/src/*.txt > dist/bundle.txt
+
+cat dist/bundle.txt
+
+wc -l dist/bundle.txt
+
+tar -czf dist/$APP-$VERSION.tar.gz -C build src
+
+ls dist
+
+tar -tzf dist/$APP-$VERSION.tar.gz | sort
+
+mkdir -p unpack
+
+tar -xzf dist/$APP-$VERSION.tar.gz -C unpack
+
+cat unpack/src/a.txt
+
+i=0; while [ $i -lt 3 ]; do echo "try $i"; i=$((i+1)); done
+
+if [ -f dist/bundle.txt ]; then echo built; else echo broken; fi
+
+VERSION=2.0.0; echo "$APP-$VERSION"
+
+echo "$VERSION" | cut -d. -f1
+
+echo ${APP:-fallback}
+
+echo ${MISSING:-fallback}
+
+true && echo ok
+
+false || echo recovered
+
+rm -rf build dist unpack
+
+ls
+

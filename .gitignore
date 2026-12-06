@@ -1,0 +1,32 @@
+# Build output
+build/
+build-*/
+out/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+CTestTestfile.cmake
+Testing/
+*.exe
+*.obj
+*.pdb
+*.ilk
+*.tlog
+*.vcxproj
+*.vcxproj.filters
+*.slnx
+
+# Editor / OS
+.vs/
+.vscode/
+*.user
+.DS_Store
+Thumbs.db
+
+# Release packages (uploaded as GitHub release assets, not committed)
+release/
+
+# Local only (not part of the project)
+DevWebAppsPolyShell/
+gship.ps1

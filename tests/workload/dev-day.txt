@@ -1,0 +1,91 @@
+# Realistic dev day: scaffold, edit, search, git, logs, cleanup.
+
+mkdir -p proj/src proj/tests proj/logs
+
+cd proj
+
+echo "# Demo" > README.md
+
+echo "node_modules/" > .gitignore
+
+printf 'function add(a, b) {\n  return a + b;\n}\n// TODO: handle strings\nmodule.exports = { add };\n' > src/math.js
+
+printf 'const { add } = require("../src/math");\nconsole.log(add(2, 3) === 5 ? "ok" : "fail");\n' > tests/math.test.js
+
+printf '2026-11-13 10:00:01 INFO start\n2026-11-13 10:00:02 WARN slow query\n2026-11-13 10:00:03 ERROR db timeout\n2026-11-13 10:00:04 INFO retry\n2026-11-13 10:00:05 ERROR db timeout\n' > logs/app.log
+
+ls -la # @loose
+
+find . -name "*.js" -not -path "./node_modules/*"
+
+grep -rn "TODO" src
+
+grep -c ERROR logs/app.log
+
+grep ERROR logs/app.log | wc -l
+
+grep -E "WARN|ERROR" logs/app.log | cut -d' ' -f3 | sort | uniq -c
+
+awk '{print $3}' logs/app.log | sort | uniq -c | sort -rn
+
+head -n 2 logs/app.log
+
+tail -n 1 logs/app.log
+
+sed 's/ERROR/E/' logs/app.log | head -n 3
+
+wc -l src/*.js tests/*.js
+
+cat src/math.js | grep -n function
+
+node tests/math.test.js
+
+git init -q
+
+git config user.email dev@example.com
+
+git config user.name Dev
+
+git add . # @loose
+
+git commit -q -m "initial commit"
+
+git log --oneline # @loose
+
+echo "// new line" >> src/math.js
+
+git status --short
+
+git diff --stat
+
+git commit -qam "tweak math" # @loose
+
+git log --oneline | wc -l
+
+export APP_ENV=staging
+
+echo "env is $APP_ENV"
+
+for f in src/*.js; do echo "checking $f"; done
+
+for i in 1 2 3; do echo "run $i"; done
+
+cp -r src backup_src
+
+ls backup_src
+
+mv backup_src old_src
+
+rm -rf old_src
+
+python -c "print(sum(range(10)))"
+
+echo "done" | tee logs/done.txt
+
+cat logs/done.txt
+
+cd ..
+
+rm -rf proj
+
+echo cleaned

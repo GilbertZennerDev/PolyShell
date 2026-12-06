@@ -1,0 +1,126 @@
+cmake_minimum_required(VERSION 3.16)
+project(PolyShell CXX)
+
+# Windows: link the C++ runtime into the exe, so the downloaded polyshell.exe starts on PCs
+# without the Visual C++ redistributable (the website offers the exe as a ready-made download).
+if(MSVC)
+    cmake_policy(SET CMP0091 NEW)
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded")
+endif()
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+if(MSVC)
+    add_compile_options(/W4 /utf-8)
+else()
+    add_compile_options(-Wall -Wextra)
+endif()
+
+add_executable(polyshell
+    src/main.cpp
+    src/Translator.cpp
+    src/CommandMap.cpp
+    src/NativeCommands.cpp
+    src/Phrases.cpp
+    src/Environment.cpp
+    src/ShellBackend.cpp
+    src/Config.cpp
+    src/NewWindow.cpp
+    src/DirIndex.cpp
+    src/LineEditor.cpp
+    src/Theme.cpp
+    src/Friendly.cpp
+    src/CommandClean.cpp
+    src/CommandCompiler.cpp
+    src/MappingConfig.cpp
+    src/SyntaxDetect.cpp
+    src/ScriptRunner.cpp
+    src/LangGuide.cpp
+    src/TypeAhead.cpp
+    src/Jobs.cpp
+    src/Next.cpp
+    src/Tools.cpp
+    src/Workdir.cpp
+    src/Explain.cpp
+    src/Explainer.cpp
+)
+
+target_include_directories(polyshell PRIVATE src)
+target_compile_definitions(polyshell PRIVATE POLYSHELL_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+
+if(WIN32)
+    target_link_libraries(polyshell PRIVATE)
+endif()
+
+# Corpus test for the per-line syntax detection: `ctest` or run detect_test.
+add_executable(detect_test tests/detect_test.cpp src/SyntaxDetect.cpp)
+target_include_directories(detect_test PRIVATE src)
+enable_testing()
+add_test(NAME detect COMMAND detect_test)
+
+# DirIndex scans each drive on its own thread.
+find_package(Threads REQUIRED)
+target_link_libraries(polyshell PRIVATE Threads::Threads)
+
+# Table-driven translation regression test (tests/translate_cases.txt).
+add_executable(translate_test tests/translate_test.cpp src/Translator.cpp src/CommandMap.cpp src/NativeCommands.cpp src/Phrases.cpp src/MappingConfig.cpp src/Config.cpp)
+target_include_directories(translate_test PRIVATE src)
+add_test(NAME translate COMMAND translate_test ${CMAKE_SOURCE_DIR}/tests/translate_cases.txt)
+
+# Colour theme + friendly error messages.
+add_executable(ui_test tests/ui_test.cpp src/Theme.cpp src/Friendly.cpp src/Config.cpp src/LineEditor.cpp)
+target_include_directories(ui_test PRIVATE src)
+add_test(NAME ui COMMAND ui_test)
+
+# Script calls by extension (x.ps1 -> pwsh ...).
+add_executable(script_test tests/script_test.cpp src/ScriptRunner.cpp)
+target_include_directories(script_test PRIVATE src)
+add_test(NAME script COMMAND script_test)
+
+# Language guide: same answers must always give the same, sensible recommendation.
+add_executable(guide_test tests/guide_test.cpp src/LangGuide.cpp src/Theme.cpp src/Config.cpp)
+target_include_directories(guide_test PRIVATE src)
+add_test(NAME guide COMMAND guide_test)
+
+# Automatic cleaning of typed/pasted commands (smart quotes, prompts, typos).
+add_executable(clean_test tests/clean_test.cpp src/CommandClean.cpp)
+target_include_directories(clean_test PRIVATE src)
+add_test(NAME clean COMMAND clean_test)
+
+# "next": suggestions from the last commands (rules only, no AI).
+add_executable(next_test tests/next_test.cpp src/Next.cpp)
+target_include_directories(next_test PRIVATE src)
+add_test(NAME next COMMAND next_test ${CMAKE_SOURCE_DIR}/tests/workload)
+
+# Small tools: lorem, pw, compare, rmnm.
+add_executable(tools_test tests/tools_test.cpp src/Tools.cpp)
+target_include_directories(tools_test PRIVATE src)
+add_test(NAME tools COMMAND tools_test)
+
+# Backend shell: exit status after the sentinel.
+add_executable(backend_test tests/backend_test.cpp src/ShellBackend.cpp)
+target_include_directories(backend_test PRIVATE src)
+add_test(NAME backend COMMAND backend_test)
+
+# Git branch, recent folders, title text.
+add_executable(workdir_test tests/workdir_test.cpp src/Workdir.cpp)
+target_include_directories(workdir_test PRIVATE src)
+add_test(NAME workdir COMMAND workdir_test)
+
+# explain: offline command explanation.
+add_executable(explain_test tests/explain_test.cpp src/Explain.cpp)
+target_include_directories(explain_test PRIVATE src)
+add_test(NAME explain COMMAND explain_test)
+
+# help menu: topics with examples + wizards (scripted answers).
+add_executable(explainer_test tests/explainer_test.cpp src/Explainer.cpp src/Theme.cpp src/Config.cpp)
+target_include_directories(explainer_test PRIVATE src)
+add_test(NAME explainer COMMAND explainer_test)
+
+add_executable(newwindow_test tests/newwindow_test.cpp src/NewWindow.cpp src/Config.cpp)
+add_test(NAME newwindow_test COMMAND newwindow_test)
+
+add_executable(lineeditor_test tests/lineeditor_test.cpp src/Theme.cpp src/Config.cpp src/LineEditor.cpp)
+target_include_directories(lineeditor_test PRIVATE src)
+add_test(NAME lineeditor COMMAND lineeditor_test)

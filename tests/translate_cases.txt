@@ -1,0 +1,666 @@
+# Regression snapshot: dir<TAB>input<TAB>expected. Regenerate new batches with: translate_test --dump inputs
+b2p	ls -la	Get-ChildItem -Force | Format-Table -AutoSize
+b2p	ls	Get-ChildItem -Name
+b2p	cat a.txt | grep foo | wc -l	Get-Content "a.txt" | Select-String -Pattern "foo" -CaseSensitive | Measure-Object -Line | Select-Object -ExpandProperty Lines
+b2p	rm -rf build	Remove-Item -Recurse -Force "build"
+b2p	cp -r a b	Copy-Item -Recurse "a" "b"
+b2p	mv a b	Move-Item "a" "b"
+b2p	mkdir -p x/y	New-Item -ItemType Directory -Force -Path "x/y" | Out-Null
+b2p	touch f	if (Test-Path "f") { (Get-Item "f").LastWriteTime = Get-Date } else { New-Item -ItemType File "f" | Out-Null }
+b2p	grep -rn foo .	Get-ChildItem -Recurse -File -Path "." | Select-String -Pattern "foo" -CaseSensitive | ForEach-Object { "$($_.Path.Replace($PWD.Path + [IO.Path]::DirectorySeparatorChar, '') -replace '\\','/'):$($_.LineNumber):$($_.Line)" }
+b2p	find . -name "*.txt"	Get-ChildItem -Path (Convert-Path -LiteralPath "." -ErrorAction Stop) -Recurse -Force -Filter "*.txt" | ForEach-Object { ("." + ($_.FullName.Substring((Convert-Path ".").Length) -replace '\\','/')) }
+b2p	ps aux	Get-Process
+b2p	kill -9 123	Stop-Process -Force -Id "123"
+b2p	pwd	Get-Location
+b2p	echo hello world	Write-Output "hello world"
+b2p	head -n 5 f	Get-Content "f" -TotalCount 5
+b2p	tail -n 5 f	Get-Content "f" -Tail 5
+b2p	wc -l f	Get-Content "f" | Measure-Object -Line | ForEach-Object { "{0} {1}" -f $_.Lines, "f" }
+b2p	which git	Get-Command "git" | Select-Object -ExpandProperty Source
+b2p	export FOO=bar	$env:FOO = "bar"
+b2p	sort -r f	Get-Content "f" | Sort-Object -Descending
+b2p	uniq f	Get-Content "f" | Get-Unique
+b2p	cd /tmp && ls	Set-Location "/tmp" && Get-ChildItem -Name
+b2p	cat a | head -n 3	Get-Content "a" | Select-Object -First 3
+b2p	echo $HOME	Write-Output $env:HOME
+b2p	curl -s https://example.com	Invoke-WebRequest -UseBasicParsing -Uri "https://example.com"
+b2p	date	Get-Date
+b2p	sleep 2	Start-Sleep -Seconds "2"
+b2p	chmod +x f	# chmod has no direct Windows equivalent; skipped
+b2p	history	Get-History
+b2p	tar -czf a.tgz dir	tar.exe "-czf" "a.tgz" "dir"
+b2p	seq 1 5	1..5
+b2p	cut -d, -f1 f	Get-Content "f" | ForEach-Object { ($_ -split ",")[0] -join "," }
+b2p	ls > out.txt	Get-ChildItem -Name > out.txt
+b2p	cat f >> out.txt	Get-Content "f" >> out.txt
+b2p	for i in 1 2 3; do echo $i; done	foreach ($__i in @("1","2","3")) { $env:i = $__i; Write-Output $env:i }
+b2p	if [ -f x ]; then echo yes; fi	if ((Test-Path "x" -PathType Leaf)) { Write-Output "yes" }
+p2b	Get-ChildItem -Recurse -Force	ls -a -R
+p2b	Get-Content a.txt -TotalCount 5	head -n 5 a.txt
+p2b	Remove-Item -Recurse -Force foo	rm -r -f foo
+p2b	Copy-Item a b -Recurse	cp -r a b
+p2b	Move-Item a b	mv a b
+p2b	New-Item -ItemType Directory -Path d	mkdir d
+p2b	Select-String -Pattern foo -Path a.txt	grep -i foo a.txt
+p2b	Get-Process	ps
+p2b	Stop-Process -Id 5 -Force	kill -9 5
+p2b	Get-Location	pwd
+p2b	Write-Output hi	echo hi
+p2b	Get-Command git	which git
+p2b	Start-Sleep -Seconds 2	sleep 2
+p2b	Get-ChildItem | Select-String foo	ls | grep -i foo
+p2b	$env:HOME	$HOME
+p2b	Get-Content a.txt | Measure-Object	cat a.txt | wc -l
+p2b	Test-Path foo.txt	test -e foo.txt
+p2b	Test-Path -Path ./dir -PathType Container	test -d ./dir
+p2b	Set-Location /tmp	cd /tmp
+p2b	Set-Content notes.txt "hello world"	printf '%s\n' 'hello world' > notes.txt
+p2b	Add-Content -Path notes.txt -Value "more"	printf '%s\n' more >> notes.txt
+p2b	Get-Content a.txt | Out-File b.txt	cat a.txt | cat > b.txt
+p2b	Rename-Item old.txt new.txt	mv old.txt new.txt
+p2b	Join-Path /usr bin	printf '%s\n' /usr/bin
+p2b	Split-Path /usr/bin/ls -Leaf	basename /usr/bin/ls
+p2b	Invoke-WebRequest https://example.com -OutFile x.html	curl -sSL -o x.html https://example.com
+p2b	Get-FileHash a.bin -Algorithm SHA256	shasum -a 256 a.bin
+p2b	Get-Content a.txt | Select-Object -First 3	cat a.txt | head -n 3
+p2b	Get-Content a.txt | Sort-Object -Descending | Select-Object -Unique	cat a.txt | sort -r | uniq
+p2b	Get-Content a.txt | Measure-Object -Line	cat a.txt | wc -l
+p2b	Write-Host hi there	echo hi there
+p2b	Test-Connection example.com -Count 2	ping -c 2 example.com
+p2b	Get-ChildItem -Recurse | Select-String foo	ls -R | grep -i foo
+p2b	Get-Process | Select-Object -First 5	ps | head -n 5
+p2b	Set-Content x.txt "a" ; Get-Content x.txt	printf '%s\n' a > x.txt ; cat x.txt
+b2p	tac a.txt	Get-Content "a.txt" | & { $l = @($input); [array]::Reverse($l); $l }
+b2p	cat a.txt | rev	Get-Content "a.txt" | ForEach-Object { $c = $_.ToCharArray(); [array]::Reverse($c); -join $c }
+b2p	nl a.txt	Get-Content "a.txt" | & { $i = 0; $input | ForEach-Object { $i++; "{0,6}`t{1}" -f $i, $_ } }
+b2p	echo hello | base64	Write-Output "hello" | & { [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes(((@($input) -join "`n") + "`n"))) }
+b2p	base64 a.bin	[Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-Path "a.bin")))
+b2p	md5sum a.txt b.txt	"$((Get-FileHash -Algorithm MD5 "a.txt").Hash.ToLower())  a.txt"; "$((Get-FileHash -Algorithm MD5 "b.txt").Hash.ToLower())  b.txt"
+b2p	sha256sum a.txt	"$((Get-FileHash -Algorithm SHA256 "a.txt").Hash.ToLower())  a.txt"
+b2p	ping -c 3 example.com	ping -n 3 "example.com"
+b2p	sudo rm -rf foo	Remove-Item -Recurse -Force "foo"
+b2p	mktemp -d	(New-Item -ItemType Directory -Path (Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString()))).FullName
+b2p	less a.txt	Get-Content "a.txt" | Out-Host -Paging
+b2p	printenv HOME	[Environment]::GetEnvironmentVariable("HOME")
+b2p	free -h	Get-CimInstance Win32_OperatingSystem | ForEach-Object { "total {0} MB, free {1} MB" -f [int]($_.TotalVisibleMemorySize / 1024), [int]($_.FreePhysicalMemory / 1024) }
+b2p	nslookup example.com	Resolve-DnsName "example.com"
+b2p	systemctl restart nginx.service	Restart-Service "nginx"
+b2p	service nginx status	Get-Service "nginx"
+b2p	pgrep chrome	Get-Process -Name "chrome" -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Id
+b2p	pkill -9 chrome	Stop-Process -Name "chrome" -Force
+b2p	realpath ../x	(Resolve-Path "../x").Path
+b2p	cat a.txt | wc -l	Get-Content "a.txt" | Measure-Object -Line | Select-Object -ExpandProperty Lines
+b2p	ip addr	Get-NetIPAddress | Format-Table -AutoSize
+b2p	ls > /dev/null	Get-ChildItem -Name > $null
+b2p	ls 2>/dev/null	Get-ChildItem -Name 2> $null
+b2p	ls > /dev/null 2>&1	Get-ChildItem -Name > $null 2>&1
+b2p	ls 2>&1 | wc -l	Get-ChildItem -Name 2>&1 | Measure-Object -Line | Select-Object -ExpandProperty Lines
+p2b	Get-ChildItem | Out-Null	ls | cat > /dev/null
+p2b	Get-ChildItem > $null	ls > /dev/null
+p2b	Get-ChildItem 2>$null	ls 2> /dev/null
+b2p	ls &> out.txt	Get-ChildItem -Name *> out.txt
+b2p	ls >> log.txt 2>&1	Get-ChildItem -Name >> log.txt 2>&1
+b2p	echo hi > f.txt	Write-Output "hi" > f.txt
+p2b	Get-ChildItem *> $null	ls > /dev/null 2>&1
+p2b	Get-ChildItem 2>&1 | Select-String x	ls 2>&1 | grep -i x
+b2p	git commit -m "a b"	git commit -m "a b"
+b2p	docker ps -a | grep web	docker ps -a | Select-String -Pattern "web" -CaseSensitive
+b2p	npm run build && node app.js	npm run build && node app.js
+p2b	git status	git status
+p2b	kubectl get pods | Select-String web	kubectl get pods | grep -i web
+b2p	ssh user@host ls	ssh user@host ls
+ph	read notes.txt	cat notes.txt
+ph	Lies notes.txt	cat notes.txt
+ph	copy a.txt to b.txt	cp a.txt b.txt
+ph	kopiere a.txt nach b.txt	cp a.txt b.txt
+ph	delete old.log	rm old.log
+ph	make folder build	mkdir -p build
+ph	find error in app.log	grep error app.log
+ph	count lines in "my file.txt"	wc -l 'my file.txt'
+ph	where am i	pwd
+ph	wo bin ich	pwd
+ph	go to src	cd src
+ph	say hello	echo hello
+ph	read x	<none>
+ph	ls -la	<none>
+ph	copy a to	<none>
+ph	copy . to backup	cp -r . backup
+
+# --- coverage snapshot: one case per known command (reviewed 2026-11-08) ---
+b2p	. ./env.sh	. "./env.sh"
+b2p	7z --version	7z --version
+b2p	7za --version	7za --version
+b2p	[ -f a.txt ]	Get-Item -LiteralPath ((Test-Path "a.txt" -PathType Leaf) ? "." : "::none") -ErrorAction SilentlyContinue | Out-Null
+b2p	adb --version	adb --version
+b2p	alias ll="ls -la"	Set-Alias "ll" "ls -la"
+b2p	ansible --version	ansible --version
+b2p	ansible-playbook --version	ansible-playbook --version
+b2p	astro --version	astro --version
+b2p	awk '{print $1}' a.txt	Get-Content "a.txt" | ForEach-Object -Begin { $__nr = 0;  } -Process { $__nr++; $__f = @($_.Trim() -split '\s+'); Write-Output ([string]($__f[0])) }
+b2p	aws --version	aws --version
+b2p	az --version	az --version
+b2p	basename /a/b.txt	Split-Path -Leaf "/a/b.txt"
+b2p	bat a.txt	bat a.txt
+b2p	bazel --version	bazel --version
+b2p	bg	Get-Job | Where-Object { $_.State -eq 'Suspended' } | Resume-Job
+b2p	black --version	black --version
+b2p	btop	btop
+b2p	bun --version	bun --version
+b2p	bundle --version	bundle --version
+b2p	bunx --version	bunx --version
+b2p	cargo --version	cargo --version
+b2p	chown user a.txt	icacls "a.txt" /setowner "user"
+b2p	clang --version	clang --version
+b2p	clang++ --version	clang++ --version
+b2p	claude --version	claude --version
+b2p	clear	Clear-Host
+b2p	cls	Clear-Host
+b2p	cmake --version	cmake --version
+b2p	code --version	code --version
+b2p	codex --version	codex --version
+b2p	composer --version	composer --version
+b2p	conda --version	conda --version
+b2p	cypress --version	cypress --version
+b2p	dart --version	dart --version
+b2p	delta --version	delta --version
+b2p	deno --version	deno --version
+b2p	df -h	Get-PSDrive -PSProvider FileSystem
+b2p	diff a.txt b.txt	Compare-Object (Get-Content "a.txt") (Get-Content "b.txt")
+b2p	dig example.com	Resolve-DnsName "example.com"
+b2p	dir	Get-ChildItem -Name
+b2p	dirname /a/b.txt	Split-Path -Parent "/a/b.txt"
+b2p	disown	Get-Job | Remove-Job -Force
+b2p	docker-compose --version	docker-compose --version
+b2p	doctl --version	doctl --version
+b2p	dotnet --version	dotnet --version
+b2p	du -sh .	"{0:N1} MB" -f ((Get-ChildItem "." -Recurse -File | Measure-Object -Property Length -Sum).Sum / 1MB)
+b2p	elixir --version	elixir --version
+b2p	emacs --version	emacs --version
+b2p	env	Get-ChildItem Env:
+b2p	eslint --version	eslint --version
+b2p	expr 1 + 2	1 + 2
+b2p	fastboot --version	fastboot --version
+b2p	fd name	fd name
+b2p	ffmpeg --version	ffmpeg --version
+b2p	ffprobe --version	ffprobe --version
+b2p	fg	Get-Job | Select-Object -Last 1 | Receive-Job -Wait
+b2p	firebase --version	firebase --version
+b2p	flutter --version	flutter --version
+b2p	fly --version	fly --version
+b2p	flyctl --version	flyctl --version
+b2p	fzf --version	fzf --version
+b2p	g++ --version	g++ --version
+b2p	gcc --version	gcc --version
+b2p	gcloud --version	gcloud --version
+b2p	gem --version	gem --version
+b2p	gh --version	gh --version
+b2p	glab --version	glab --version
+b2p	go --version	go --version
+b2p	gradle --version	gradle --version
+b2p	gsutil --version	gsutil --version
+b2p	gunzip a.gz	$in=[IO.File]::OpenRead("a.gz"); $out=[IO.File]::Create("a"); $gz=New-Object IO.Compression.GZipStream($in,[IO.Compression.CompressionMode]::Decompress); $gz.CopyTo($out); $gz.Close(); $out.Close(); $in.Close(); Remove-Item "a.gz"
+b2p	gzip a.txt	$in=[IO.File]::OpenRead("a.txt"); $out=[IO.File]::Create("a.txt.gz"); $gz=New-Object IO.Compression.GZipStream($out,[IO.Compression.CompressionMode]::Compress); $in.CopyTo($gz); $gz.Close(); $out.Close(); $in.Close(); Remove-Item "a.txt"
+b2p	helm --version	helm --version
+b2p	heroku --version	heroku --version
+b2p	hg --version	hg --version
+b2p	hostname	$env:COMPUTERNAME
+b2p	htop	htop
+b2p	hugo --version	hugo --version
+b2p	id	whoami /all
+b2p	ifconfig	Get-NetIPAddress | Format-Table -AutoSize
+b2p	jar --version	jar --version
+b2p	java --version	java --version
+b2p	javac --version	javac --version
+b2p	jekyll --version	jekyll --version
+b2p	jest --version	jest --version
+b2p	jobs	Get-Job
+b2p	jq . a.json	jq . a.json
+b2p	jupyter --version	jupyter --version
+b2p	killall node	Stop-Process -Name "node"
+b2p	kind --version	kind --version
+b2p	kotlin --version	kotlin --version
+b2p	kubectl --version	kubectl --version
+b2p	ln -s a b	New-Item -ItemType SymbolicLink -Path "b" -Target "a"
+b2p	lsof -i :80	Get-NetTCPConnection | Format-Table -AutoSize
+b2p	lua --version	lua --version
+b2p	magick --version	magick --version
+b2p	make --version	make --version
+b2p	man ls	Get-Help "ls"
+b2p	meson --version	meson --version
+b2p	minikube --version	minikube --version
+b2p	mix --version	mix --version
+b2p	mkcert --version	mkcert --version
+b2p	mongosh --version	mongosh --version
+b2p	more a.txt	Get-Content "a.txt" | Out-Host -Paging
+b2p	mvn --version	mvn --version
+b2p	mysql --version	mysql --version
+b2p	nano --version	nano --version
+b2p	netlify --version	netlify --version
+b2p	netstat -an	Get-NetTCPConnection
+b2p	next --version	next --version
+b2p	ng --version	ng --version
+b2p	ngrok --version	ngrok --version
+b2p	ninja --version	ninja --version
+b2p	nmap example.com	nmap example.com
+b2p	nohup ls	Start-Job -ScriptBlock { & "ls" } | Out-Null
+b2p	nproc	(Get-CimInstance Win32_ComputerSystem).NumberOfLogicalProcessors
+b2p	npx --version	npx --version
+b2p	nuxt --version	nuxt --version
+b2p	nvim --version	nvim --version
+b2p	nx --version	nx --version
+b2p	ollama --version	ollama --version
+b2p	open a.txt	Start-Process "a.txt"
+b2p	openssl version	openssl version
+b2p	packer --version	packer --version
+b2p	pandoc --version	pandoc --version
+b2p	perl --version	perl --version
+b2p	php --version	php --version
+b2p	pip install requests	pip install requests
+b2p	pip3 install requests	pip3 install requests
+b2p	pipx --version	pipx --version
+b2p	playwright --version	playwright --version
+b2p	pnpm --version	pnpm --version
+b2p	pod --version	pod --version
+b2p	podman --version	podman --version
+b2p	poetry --version	poetry --version
+b2p	prettier --version	prettier --version
+b2p	printf "%s\n" hi	("{0}" -f "hi")
+b2p	psql --version	psql --version
+b2p	pytest --version	pytest --version
+b2p	python a.py	python a.py
+b2p	python3 a.py	python3 a.py
+b2p	rails --version	rails --version
+b2p	railway --version	railway --version
+b2p	read x	$x = Read-Host
+b2p	readlink a	(Get-Item "a").Target
+b2p	redis-cli --version	redis-cli --version
+b2p	rg pattern	rg pattern
+b2p	rmdir d	Remove-Item "d"
+b2p	rsync -av a/ b/	rsync -av a/ b/
+b2p	ruby --version	ruby --version
+b2p	ruff --version	ruff --version
+b2p	rustc --version	rustc --version
+b2p	rustup --version	rustup --version
+b2p	sbt --version	sbt --version
+b2p	scala --version	scala --version
+b2p	scp a.txt host:/tmp	scp a.txt host:/tmp
+b2p	sed 's/a/b/' a.txt	Get-Content "a.txt" | ForEach-Object { $_ -replace "a", "b" }
+b2p	sftp host	sftp host
+b2p	sha1sum a.txt	"$((Get-FileHash -Algorithm SHA1 "a.txt").Hash.ToLower())  a.txt"
+b2p	sha512sum a.txt	"$((Get-FileHash -Algorithm SHA512 "a.txt").Hash.ToLower())  a.txt"
+b2p	shasum a.txt	"$((Get-FileHash -Algorithm SHA1 "a.txt").Hash.ToLower())  a.txt"
+b2p	source ./env.sh	. "./env.sh"
+b2p	sqlite3 --version	sqlite3 --version
+b2p	ssh-add	ssh-add
+b2p	ssh-keygen	ssh-keygen
+b2p	stat a.txt	Get-Item "a.txt" | Format-List Name,Length,Mode,LastWriteTime,CreationTime
+b2p	supabase --version	supabase --version
+b2p	svelte-kit --version	svelte-kit --version
+b2p	svn --version	svn --version
+b2p	swift --version	swift --version
+b2p	tee a.txt	Tee-Object -FilePath "a.txt"
+b2p	telnet example.com 80	telnet example.com 80
+b2p	terraform --version	terraform --version
+b2p	test -d src	Get-Item -LiteralPath ((Test-Path "src" -PathType Container) ? "." : "::none") -ErrorAction SilentlyContinue | Out-Null
+b2p	time ls	Measure-Command { & "ls" }
+b2p	tmux --version	tmux --version
+b2p	tofu --version	tofu --version
+b2p	top	Get-Process | Sort-Object CPU -Descending
+b2p	tr a-z A-Z	ForEach-Object { $_.ToUpper() }
+b2p	traceroute example.com	tracert "example.com"
+b2p	ts-node --version	ts-node --version
+b2p	tsc --version	tsc --version
+b2p	tsx --version	tsx --version
+b2p	turbo --version	turbo --version
+b2p	type ls	Get-Command "ls"
+b2p	umask	Write-Warning 'umask has no Windows equivalent; NTFS uses ACLs, not a creation mask'
+b2p	uname -a	$PSVersionTable.OS
+b2p	unset X	Remove-Item Env:X -ErrorAction SilentlyContinue
+b2p	unzip a.zip	Expand-Archive -Path "a.zip" -DestinationPath "." -Force
+b2p	uptime	(Get-CimInstance Win32_OperatingSystem).LastBootUpTime
+b2p	uv --version	uv --version
+b2p	vagrant --version	vagrant --version
+b2p	vercel --version	vercel --version
+b2p	vim --version	vim --version
+b2p	vite --version	vite --version
+b2p	vitest --version	vitest --version
+b2p	vue --version	vue --version
+b2p	wait	Get-Job | Wait-Job
+b2p	wget https://example.com/a.txt	Invoke-WebRequest -UseBasicParsing -Uri "https://example.com/a.txt" -OutFile "a.txt"
+b2p	whoami	whoami
+b2p	wrangler --version	wrangler --version
+b2p	xargs echo	ForEach-Object { & "echo" $_ }
+b2p	xcodebuild --version	xcodebuild --version
+b2p	xdg-open a.txt	Start-Process "a.txt"
+b2p	yarn --version	yarn --version
+b2p	yq . a.yml	yq . a.yml
+b2p	yt-dlp --version	yt-dlp --version
+b2p	zip a.zip a.txt	Compress-Archive -Path "a.txt" -DestinationPath "a.zip" -Force
+p2b	7z --version	7z --version
+p2b	7za --version	7za --version
+p2b	ac a.txt hi	printf '%s\n' hi >> a.txt
+p2b	adb --version	adb --version
+p2b	ansible --version	ansible --version
+p2b	ansible-playbook --version	ansible-playbook --version
+p2b	astro --version	astro --version
+p2b	aws --version	aws --version
+p2b	az --version	az --version
+p2b	bat --version	bat --version
+p2b	bazel --version	bazel --version
+p2b	black --version	black --version
+p2b	btop --version	btop --version
+p2b	bun --version	bun --version
+p2b	bundle --version	bundle --version
+p2b	bunx --version	bunx --version
+p2b	cargo --version	cargo --version
+p2b	clang --version	clang --version
+p2b	clang++ --version	clang++ --version
+p2b	claude --version	claude --version
+p2b	clear	clear
+p2b	Clear-Content a.txt	: > a.txt
+p2b	Clear-Host	clear
+p2b	cls	clear
+p2b	cmake --version	cmake --version
+p2b	code --version	code --version
+p2b	codex --version	codex --version
+p2b	composer --version	composer --version
+p2b	conda --version	conda --version
+p2b	cpi a.txt b.txt	cp a.txt b.txt
+p2b	curl https://example.com	curl https://example.com
+p2b	cypress --version	cypress --version
+p2b	dart --version	dart --version
+p2b	del a.txt	rm a.txt
+p2b	delta --version	delta --version
+p2b	deno --version	deno --version
+p2b	dir	ls
+p2b	docker ps	docker ps
+p2b	docker-compose --version	docker-compose --version
+p2b	doctl --version	doctl --version
+p2b	dotnet --version	dotnet --version
+p2b	echo hi	echo hi
+p2b	elixir --version	elixir --version
+p2b	emacs --version	emacs --version
+p2b	erase a.txt	rm a.txt
+p2b	eslint --version	eslint --version
+p2b	fastboot --version	fastboot --version
+p2b	fd --version	fd --version
+p2b	ffmpeg --version	ffmpeg --version
+p2b	ffprobe --version	ffprobe --version
+p2b	firebase --version	firebase --version
+p2b	Get-Item a | fl	ls -ld a | cat
+p2b	flutter --version	flutter --version
+p2b	fly --version	fly --version
+p2b	flyctl --version	flyctl --version
+p2b	Get-Item a | Format-List	ls -ld a | cat
+p2b	Get-Item a | Format-Table	ls -ld a | cat
+p2b	Get-Item a | ft	ls -ld a | cat
+p2b	fzf --version	fzf --version
+p2b	g++ --version	g++ --version
+p2b	gc a.txt	cat a.txt
+p2b	gcc --version	gcc --version
+p2b	gci	ls
+p2b	gcloud --version	gcloud --version
+p2b	gcm ls	which ls
+p2b	gem --version	gem --version
+p2b	Get-Alias	alias
+p2b	Get-Date	date
+p2b	Get-Help ls	man ls
+p2b	Get-History	history
+p2b	Get-Item a.txt	ls -ld a.txt
+p2b	Get-PSDrive	df
+p2b	Get-Random	awk 'BEGIN{srand(); print int(rand()*2147483647)}'
+p2b	sort a.txt | Get-Unique	sort a.txt | uniq
+p2b	Get-Uptime	uptime
+p2b	Get-Volume	df -h
+p2b	gh --version	gh --version
+p2b	gi a.txt	ls -ld a.txt
+p2b	gl	pwd
+p2b	glab --version	glab --version
+p2b	go --version	go --version
+p2b	gps	ps
+p2b	gradle --version	gradle --version
+p2b	gsutil --version	gsutil --version
+p2b	helm --version	helm --version
+p2b	heroku --version	heroku --version
+p2b	hg --version	hg --version
+p2b	hostname	hostname
+p2b	htop --version	htop --version
+p2b	hugo --version	hugo --version
+p2b	iex "ls"	eval ls
+p2b	Invoke-Expression "ls"	eval ls
+p2b	Invoke-RestMethod https://example.com	curl -sSL https://example.com
+p2b	irm https://example.com	curl -sSL https://example.com
+p2b	iwr https://example.com	curl -sSL https://example.com
+p2b	jar --version	jar --version
+p2b	java --version	java --version
+p2b	javac --version	javac --version
+p2b	jekyll --version	jekyll --version
+p2b	jest --version	jest --version
+p2b	jq --version	jq --version
+p2b	jupyter --version	jupyter --version
+p2b	kill 123	kill 123
+p2b	kind --version	kind --version
+p2b	kotlin --version	kotlin --version
+p2b	lua --version	lua --version
+p2b	magick --version	magick --version
+p2b	make --version	make --version
+p2b	md d	mkdir -p d
+p2b	gc a.txt | measure	cat a.txt | wc -l
+p2b	meson --version	meson --version
+p2b	mi a b	mv a b
+p2b	minikube --version	minikube --version
+p2b	mix --version	mix --version
+p2b	mkcert --version	mkcert --version
+p2b	mongosh --version	mongosh --version
+p2b	mvn --version	mvn --version
+p2b	mysql --version	mysql --version
+p2b	nano --version	nano --version
+p2b	netlify --version	netlify --version
+p2b	next --version	next --version
+p2b	ng --version	ng --version
+p2b	ngrok --version	ngrok --version
+p2b	ni a.txt	touch a.txt
+p2b	ninja --version	ninja --version
+p2b	nmap --version	nmap --version
+p2b	node a.js	node a.js
+p2b	npm install	npm install
+p2b	npx --version	npx --version
+p2b	nuxt --version	nuxt --version
+p2b	nvim --version	nvim --version
+p2b	nx --version	nx --version
+p2b	ollama --version	ollama --version
+p2b	openssl --version	openssl --version
+p2b	ls | Out-Host	ls | cat
+p2b	ls | Out-String	ls | cat
+p2b	packer --version	packer --version
+p2b	pandoc --version	pandoc --version
+p2b	perl --version	perl --version
+p2b	php --version	php --version
+p2b	pip --version	pip --version
+p2b	pip3 --version	pip3 --version
+p2b	pipx --version	pipx --version
+p2b	playwright --version	playwright --version
+p2b	pnpm --version	pnpm --version
+p2b	pod --version	pod --version
+p2b	podman --version	podman --version
+p2b	poetry --version	poetry --version
+p2b	prettier --version	prettier --version
+p2b	psql --version	psql --version
+p2b	pwd	pwd
+p2b	pytest --version	pytest --version
+p2b	python --version	python --version
+p2b	python3 --version	python3 --version
+p2b	rails --version	rails --version
+p2b	railway --version	railway --version
+p2b	rd d	rmdir d
+p2b	redis-cli --version	redis-cli --version
+p2b	Resolve-DnsName example.com	nslookup example.com
+p2b	Resolve-Path .	realpath .
+p2b	rg --version	rg --version
+p2b	ri a.txt	rm a.txt
+p2b	rni a b	mv a b
+p2b	rsync --version	rsync --version
+p2b	ruby --version	ruby --version
+p2b	ruff --version	ruff --version
+p2b	rustc --version	rustc --version
+p2b	rustup --version	rustup --version
+p2b	rvpa .	realpath .
+p2b	sbt --version	sbt --version
+p2b	sc a.txt hi	printf '%s\n' hi > a.txt
+p2b	scala --version	scala --version
+p2b	scp --version	scp --version
+p2b	ls | select -First 3	ls | head -n 3
+p2b	Set-Alias ll ls	alias ll=ls
+p2b	sftp --version	sftp --version
+p2b	sl src	cd src
+p2b	sleep 2	sleep 2
+p2b	sls foo a.txt	grep -i foo a.txt
+p2b	sqlite3 --version	sqlite3 --version
+p2b	ssh host	ssh host
+p2b	ssh-add --version	ssh-add --version
+p2b	ssh-keygen --version	ssh-keygen --version
+p2b	supabase --version	supabase --version
+p2b	svelte-kit --version	svelte-kit --version
+p2b	svn --version	svn --version
+p2b	swift --version	swift --version
+p2b	tar -xf a.tar	tar -xf a.tar
+p2b	ls | Tee-Object a.txt	ls | tee a.txt
+p2b	telnet --version	telnet --version
+p2b	terraform --version	terraform --version
+p2b	tmux --version	tmux --version
+p2b	tofu --version	tofu --version
+p2b	ts-node --version	ts-node --version
+p2b	tsc --version	tsc --version
+p2b	tsx --version	tsx --version
+p2b	turbo --version	turbo --version
+p2b	uv --version	uv --version
+p2b	vagrant --version	vagrant --version
+p2b	vercel --version	vercel --version
+p2b	vim --version	vim --version
+p2b	vite --version	vite --version
+p2b	vitest --version	vitest --version
+p2b	vue --version	vue --version
+p2b	whoami	whoami
+p2b	wrangler --version	wrangler --version
+p2b	xcodebuild --version	xcodebuild --version
+p2b	yarn --version	yarn --version
+p2b	yq --version	yq --version
+p2b	yt-dlp --version	yt-dlp --version
+# Package managers (apt / apt-get / brew <-> winget)
+b2p	apt install git	winget install git
+b2p	apt-get install -y curl	winget install curl
+b2p	apt install git curl	"git","curl" | ForEach-Object { winget install $_ }
+b2p	apt remove git	winget uninstall git
+b2p	apt update	winget source update
+b2p	apt upgrade -y	winget upgrade --all
+b2p	apt search nodejs	winget search nodejs
+b2p	apt-get purge vim	winget uninstall vim
+b2p	brew install node	winget install node
+b2p	brew uninstall wget	winget uninstall wget
+b2p	brew update	winget source update
+b2p	brew upgrade	winget upgrade --all
+b2p	brew upgrade git	winget upgrade git
+b2p	brew search python	winget search python
+b2p	brew list	winget list
+b2p	sudo apt install -y git	winget install git
+p2b	winget install Git.Git	sudo apt install -y git
+p2b	winget install --id Git.Git -e	sudo apt install -y git
+p2b	winget uninstall git	sudo apt remove -y git
+p2b	winget upgrade --all	sudo apt upgrade -y
+p2b	winget upgrade git	sudo apt install --only-upgrade -y git
+p2b	winget search python	apt search python
+p2b	winget list	apt list --installed
+p2b	winget show git	apt show git
+p2b	winget source update	sudo apt update
+# Flags: ls -t/-S, grep -w/-o/-F/-l, find -mtime/-size/-maxdepth, sort -n, du -h
+b2p	ls -lt	Get-ChildItem | Sort-Object LastWriteTime -Descending | Format-Table -AutoSize
+b2p	ls -ltr	Get-ChildItem | Sort-Object LastWriteTime | Format-Table -AutoSize
+b2p	ls -lS	Get-ChildItem | Sort-Object Length -Descending | Format-Table -AutoSize
+b2p	ls -lh /tmp	Get-ChildItem "/tmp" | Format-Table -AutoSize
+b2p	grep -w foo f	Select-String -Pattern "\bfoo\b" -CaseSensitive -Path "f" | ForEach-Object { $_.Line }
+b2p	grep -o 'a.' f	Select-String -Pattern "a." -CaseSensitive -Path "f" | ForEach-Object { $_.Matches.Value }
+b2p	grep -F a.b f	Select-String -Pattern "a.b" -SimpleMatch -CaseSensitive -Path "f" | ForEach-Object { $_.Line }
+b2p	grep -rl foo .	Get-ChildItem -Recurse -File -Path "." | Select-String -Pattern "foo" -CaseSensitive | ForEach-Object { $_.Path.Replace($PWD.Path + [IO.Path]::DirectorySeparatorChar, '') -replace '\\','/' } | Select-Object -Unique
+b2p	find . -mtime -1	Get-ChildItem -Path (Convert-Path -LiteralPath "." -ErrorAction Stop) -Recurse -Force -Filter "*" | Where-Object { $_.LastWriteTime -gt (Get-Date).AddDays(-1) } | ForEach-Object { ("." + ($_.FullName.Substring((Convert-Path ".").Length) -replace '\\','/')) }
+b2p	find . -name '*.log' -mtime +7	Get-ChildItem -Path (Convert-Path -LiteralPath "." -ErrorAction Stop) -Recurse -Force -Filter "*.log" | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-7) } | ForEach-Object { ("." + ($_.FullName.Substring((Convert-Path ".").Length) -replace '\\','/')) }
+b2p	find . -mtime 3	Get-ChildItem -Path (Convert-Path -LiteralPath "." -ErrorAction Stop) -Recurse -Force -Filter "*" | Where-Object { $_.LastWriteTime -ge (Get-Date).AddDays(-4) -and $_.LastWriteTime -lt (Get-Date).AddDays(-3) } | ForEach-Object { ("." + ($_.FullName.Substring((Convert-Path ".").Length) -replace '\\','/')) }
+b2p	find . -type f -size +10M	Get-ChildItem -Path (Convert-Path -LiteralPath "." -ErrorAction Stop) -Recurse -Force -Filter "*" -File | Where-Object { $_.Length -gt 10MB } | ForEach-Object { ("." + ($_.FullName.Substring((Convert-Path ".").Length) -replace '\\','/')) }
+b2p	find . -size -100k	Get-ChildItem -Path (Convert-Path -LiteralPath "." -ErrorAction Stop) -Recurse -Force -Filter "*" -File | Where-Object { $_.Length -lt 100KB } | ForEach-Object { ("." + ($_.FullName.Substring((Convert-Path ".").Length) -replace '\\','/')) }
+b2p	find . -maxdepth 1	Get-ChildItem -Path (Convert-Path -LiteralPath "." -ErrorAction Stop) -Force -Filter "*" | ForEach-Object { ("." + ($_.FullName.Substring((Convert-Path ".").Length) -replace '\\','/')) }
+b2p	find . -maxdepth 3 -name '*.md'	Get-ChildItem -Path (Convert-Path -LiteralPath "." -ErrorAction Stop) -Recurse -Depth 2 -Force -Filter "*.md" | ForEach-Object { ("." + ($_.FullName.Substring((Convert-Path ".").Length) -replace '\\','/')) }
+b2p	find /var -mmin -30	Get-ChildItem -Path (Convert-Path -LiteralPath "/var" -ErrorAction Stop) -Recurse -Force -Filter "*" | Where-Object { $_.LastWriteTime -gt (Get-Date).AddMinutes(-30) } | ForEach-Object { ("/var" + ($_.FullName.Substring((Convert-Path "/var").Length) -replace '\\','/')) }
+b2p	sort -n f	Get-Content "f" | Sort-Object { [double]([regex]::Match("$_", '^\s*-?[\d.]+').Value) }, { "$_" }
+b2p	sort -rn f	Get-Content "f" | Sort-Object { [double]([regex]::Match("$_", '^\s*-?[\d.]+').Value) }, { "$_" } -Descending
+b2p	du -sh *	"{0:N1} MB" -f ((Get-ChildItem "*" -Recurse -File | Measure-Object -Property Length -Sum).Sum / 1MB)
+b2p	du -h --max-depth=1	"{0:N1} MB" -f ((Get-ChildItem "." -Recurse -File | Measure-Object -Property Length -Sum).Sum / 1MB)
+b2p	du -h -d 1 /tmp	"{0:N1} MB" -f ((Get-ChildItem "/tmp" -Recurse -File | Measure-Object -Property Length -Sum).Sum / 1MB)
+b2p	ls -la -> grep x	Get-ChildItem -Force | Format-Table -AutoSize | Select-String -Pattern "x" -CaseSensitive
+b2p	sort -u names.txt -> uniq	Get-Content "names.txt" | Sort-Object -Unique | Get-Unique
+b2p	echo "a -> b"	Write-Output "a -> b"
+b2p	uniq -c	Group-Object -CaseSensitive | ForEach-Object { '{0,7} {1}' -f $_.Count, $_.Name }
+b2p	uniq -c f	Get-Content "f" | Group-Object -CaseSensitive | ForEach-Object { '{0,7} {1}' -f $_.Count, $_.Name }
+b2p	grep -n foo f	Select-String -Pattern "foo" -CaseSensitive -Path "f" | ForEach-Object { "$($_.LineNumber):$($_.Line)" }
+b2p	wc -l a.txt b.txt	& { $f = @(Get-ChildItem -File -Path "a.txt","b.txt"); $w = ([string]($f | Measure-Object Length -Sum).Sum).Length; $t = @(0,0,0); foreach ($i in $f) { $s = [string](Get-Content -LiteralPath $i.FullName -Raw); $v = @(@(Get-Content -LiteralPath $i.FullName).Count, [regex]::Matches($s, '\S+').Count, $i.Length); for ($k = 0; $k -lt 3; $k++) { $t[$k] += $v[$k] }; (($v[0]) | ForEach-Object { "$_".PadLeft($w) }) -join ' ' | ForEach-Object { "$_ $($i.FullName.Replace($PWD.Path + [IO.Path]::DirectorySeparatorChar, '') -replace '\\','/')" } }; $v = $t; (($v[0]) | ForEach-Object { "$_".PadLeft($w) }) -join ' ' | ForEach-Object { "$_ total" } }
+b2p	for f in src/*.js; do echo $f; done	foreach ($__f in (Get-ChildItem "src/*.js" | ForEach-Object { $_.FullName.Replace($PWD.Path + [IO.Path]::DirectorySeparatorChar, '') -replace '\\','/' })) { $env:f = $__f; Write-Output $env:f }
+# Workload-driven cases (2026-11-13): printf reuse, xargs opts, find -exec, read loops, function + rest, tr escapes
+b2p	printf '%s=%s\n' a 1 b 2	(("{0}={1}" -f "a","1"), ("{0}={1}" -f "b","2"))
+b2p	printf '%s\n' x y z	("x","y","z")
+b2p	printf '%s %s\n' a b c d	(("{0} {1}" -f "a","b"), ("{0} {1}" -f "c","d"))
+b2p	echo hi > "data/$n.txt"	Write-Output "hi" > "data/$env:n.txt"
+b2p	echo hi > data/$n.txt	Write-Output "hi" > "data/$env:n.txt"
+b2p	ls | while read f; do echo "$f"; done	Get-ChildItem -Name | ForEach-Object { $env:f = "$_"; Write-Output $env:f }
+b2p	cat list.txt | while read line; do echo "got $line"; done	Get-Content "list.txt" | ForEach-Object { $env:line = "$_"; Write-Output "got $env:line" }
+b2p	greet() { echo "hi $1"; }; greet bob	function greet { Write-Output "hi $($args[0])" } ; greet "bob"
+b2p	xargs -n1 echo < file.txt	Get-Content file.txt | ForEach-Object { & "echo" $_ }
+b2p	cat f | xargs -P4 -n2 echo	Get-Content "f" | ForEach-Object { & "echo" $_ }
+b2p	find data -type f -exec wc -c {} \;	Get-ChildItem -Path (Convert-Path -LiteralPath "data" -ErrorAction Stop) -Recurse -Force -Filter "*" -File | ForEach-Object { $__f = ("data" + ($_.FullName.Substring((Convert-Path "data").Length) -replace '\\','/')); "{0} {1}" -f (Get-Item $__f).Length, $__f }
+b2p	find . -name "*.log" -exec rm {} \;	Get-ChildItem -Path (Convert-Path -LiteralPath "." -ErrorAction Stop) -Recurse -Force -Filter "*.log" | ForEach-Object { $__f = ("." + ($_.FullName.Substring((Convert-Path ".").Length) -replace '\\','/')); Remove-Item $__f }
+b2p	find . -name "*.txt" -exec grep -l foo {} \;	Get-ChildItem -Path (Convert-Path -LiteralPath "." -ErrorAction Stop) -Recurse -Force -Filter "*.txt" | ForEach-Object { $__f = ("." + ($_.FullName.Substring((Convert-Path ".").Length) -replace '\\','/')); Select-String -Pattern "foo" -CaseSensitive -Path $__f | ForEach-Object { $_.Path.Replace($PWD.Path + [IO.Path]::DirectorySeparatorChar, '') -replace '\\','/' } | Select-Object -Unique }
+b2p	echo a \; b	Write-Output "a ; b"
+b2p	echo "a,b,c" | tr ',' '\n'	Write-Output "a,b,c" | ForEach-Object { $s = $_; $s = $s -replace [regex]::Escape(','), "`n"; $s }
+b2p	wc -c config.env	"{0} {1}" -f (Get-Item "config.env").Length, "config.env"
+b2p	stat -c %s config.env	(Get-Item "config.env").Length
+b2p	stat -c %n config.env	(Get-Item "config.env").Name
+b2p	curl --version	curl.exe "--version"
+b2p	printf 'HOST=%s\n' x > config.env	("HOST={0}" -f "x") > config.env
+b2p	paste -sd, f.txt	(Get-Content "f.txt") -join ","
+b2p	paste -s -d+	& { @($input) -join "+" }
+b2p	tail -n +2 f.csv	Get-Content "f.csv" | Select-Object -Skip 1
+b2p	cut -d, -f2- f.csv	Get-Content "f.csv" | ForEach-Object { $p = $_ -split ","; $p[1..($p.Count-1)] -join "," }
+b2p	sed -n 2,4p f.txt	Get-Content "f.txt" | Select-Object -Skip 1 | Select-Object -First 3
+b2p	sed -n 3p f.txt	Get-Content "f.txt" | Select-Object -Skip 2 | Select-Object -First 1
+b2p	sed 2d f.txt	Get-Content "f.txt" | ForEach-Object -Begin { $n = 0 } -Process { $n++; if (-not ($n -ge 2 -and $n -le 2)) { $_ } }
+b2p	tar -xzf a.tgz -C out	tar.exe "-xzf" "a.tgz" "-C" "out"
+b2p	find . -not -name "*.log"	Get-ChildItem -Path (Convert-Path -LiteralPath "." -ErrorAction Stop) -Recurse -Force -Filter "*" | Where-Object { $_.Name -notlike "*.log" } | ForEach-Object { ("." + ($_.FullName.Substring((Convert-Path ".").Length) -replace '\\','/')) }
+b2p	true	& { }
+b2p	false	Write-Error 'false' -ErrorAction SilentlyContinue
+b2p	echo ${APP:-fallback}	Write-Output $(if ($env:APP) { $env:APP } else { 'fallback' })
+b2p	echo ${f%.jpg}	Write-Output $($env:f -replace '^(.*)\.jpg$','$1')
+b2p	echo ${f##*/}	Write-Output $($env:f -replace '^.*/(.*)$','$1')
+b2p	echo ${#f}	Write-Output $($env:f.Length)
+b2p	echo ${f//a/b}	Write-Output $($env:f.Replace('a', 'b'))
+b2p	diff <(sort a.txt) <(sort b.txt)	Compare-Object (Get-Content $($__t = New-TemporaryFile; Get-Content "a.txt" | Sort-Object | Set-Content $__t; $__t.FullName)) (Get-Content $($__t = New-TemporaryFile; Get-Content "b.txt" | Sort-Object | Set-Content $__t; $__t.FullName))
+b2p	sort -k2 a.txt	Get-Content "a.txt" | Sort-Object { (($_.Trim() -split '\s+') | Select-Object -Skip 1) -join ' ' }, { "$_" }
+b2p	sort -t, -k2,2 a.txt	Get-Content "a.txt" | Sort-Object { ($_ -split ",")[1] }, { "$_" }
+b2p	awk -F, 'NR>1 {s+=$3} END {print s}' staff.csv	Get-Content "staff.csv" | ForEach-Object -Begin { $__nr = 0; $s = $null;  } -Process { $__nr++; $__f = @($_ -split ','); if (($__nr -gt 1)) { $s = [double]($s) + [double]($__f[2]) } } -End { Write-Output ([string]($s)) }
+b2p	awk '{print $(NF-1)}' a.log	Get-Content "a.log" | ForEach-Object -Begin { $__nr = 0;  } -Process { $__nr++; $__f = @($_.Trim() -split '\s+'); Write-Output ([string]($__f[($__f.Count - 1) - 1])) }
+b2p	awk '/404/' a.log	Get-Content "a.log" | ForEach-Object -Begin { $__nr = 0;  } -Process { $__nr++; $__f = @($_.Trim() -split '\s+'); if (($_ -cmatch '404')) { Write-Output $_ } }
+b2p	awk -v n=2 '$1>n {print $2}' a.txt	Get-Content "a.txt" | ForEach-Object -Begin { $__nr = 0; $n = $null; $n = '2';  } -Process { $__nr++; $__f = @($_.Trim() -split '\s+'); if (([double]($__f[0]) -gt [double]($n))) { Write-Output ([string]($__f[1])) } }
+b2p	awk '{print $1' a.txt	Write-Error "awk: program not supported by PolyShell: missing '}'"
+
+# find: -empty, -newer, -regex, -maxdepth 0, ignored value options, missing start folder (2026-11-24)
+b2p	find . -empty	Get-ChildItem -Path (Convert-Path -LiteralPath "." -ErrorAction Stop) -Recurse -Force -Filter "*" | Where-Object { $(if ($_.PSIsContainer) { -not (Get-ChildItem -LiteralPath $_.FullName -Force | Select-Object -First 1) } else { $_.Length -eq 0 }) } | ForEach-Object { ("." + ($_.FullName.Substring((Convert-Path ".").Length) -replace '\\','/')) }
+b2p	find . -newer a.txt	Get-ChildItem -Path (Convert-Path -LiteralPath "." -ErrorAction Stop) -Recurse -Force -Filter "*" | Where-Object { $_.LastWriteTime -gt (Get-Item -LiteralPath "a.txt").LastWriteTime } | ForEach-Object { ("." + ($_.FullName.Substring((Convert-Path ".").Length) -replace '\\','/')) }
+b2p	find . -regex '.*\.txt'	Get-ChildItem -Path (Convert-Path -LiteralPath "." -ErrorAction Stop) -Recurse -Force -Filter "*" | Where-Object { ("." + ($_.FullName.Substring((Convert-Path ".").Length) -replace '\\','/')) -cmatch "^(?:.*\.txt)$" } | ForEach-Object { ("." + ($_.FullName.Substring((Convert-Path ".").Length) -replace '\\','/')) }
+b2p	find . -maxdepth 0	Get-Item -Force -LiteralPath (Convert-Path -LiteralPath "." -ErrorAction Stop) | ForEach-Object { ("." + ($_.FullName.Substring((Convert-Path ".").Length) -replace '\\','/')) }
+b2p	find . -user bob -name "*.txt"	Get-ChildItem -Path (Convert-Path -LiteralPath "." -ErrorAction Stop) -Recurse -Force -Filter "*.txt" | ForEach-Object { ("." + ($_.FullName.Substring((Convert-Path ".").Length) -replace '\\','/')) }
+b2p	find rebui*	Get-ChildItem -Path $(if ($__m = @(Resolve-Path -Path "rebui*" -ErrorAction SilentlyContinue)) { $__m.ProviderPath } else { throw "Cannot find path '" + "rebui*" + "' because it does not exist." }) -Recurse -Force -Filter "*" | ForEach-Object { ($_.FullName.Replace($PWD.Path + [IO.Path]::DirectorySeparatorChar, '') -replace '\\','/') }
+
+# last argument of the previous command ($_ / !$), resolved at translation time
+b2p	touch bla; code $_	if (Test-Path "bla") { (Get-Item "bla").LastWriteTime = Get-Date } else { New-Item -ItemType File "bla" | Out-Null } ; code bla
+b2p	mkdir -p a/b && cd $_	New-Item -ItemType Directory -Force -Path "a/b" | Out-Null && Set-Location "a/b"
+b2p	touch a; cp $_ $_.bak	if (Test-Path "a") { (Get-Item "a").LastWriteTime = Get-Date } else { New-Item -ItemType File "a" | Out-Null } ; Copy-Item "a" "a.bak"
+b2p	touch bla; code !$	if (Test-Path "bla") { (Get-Item "bla").LastWriteTime = Get-Date } else { New-Item -ItemType File "bla" | Out-Null } ; code bla
+b2p	touch "my file"; code $_	if (Test-Path "my file") { (Get-Item "my file").LastWriteTime = Get-Date } else { New-Item -ItemType File "my file" | Out-Null } ; code "my file"
+b2p	mcd bla	New-Item -ItemType Directory -Force -Path "bla" | Out-Null; Set-Location "bla"
+b2p	cat bla then cat bla2	Get-Content "bla" && Get-Content "bla2"

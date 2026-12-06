@@ -1,0 +1,11 @@
+{
+  "name": "polyshell-terminal",
+  "displayName": "PolyShell Terminal",
+  "description": "Lets 'new' inside PolyShell open a new PolyShell terminal tab in VS Code.",
+  "version": "0.1.0",
+  "publisher": "gilbertzenner",
+  "engines": { "vscode": "^1.80.0" },
+  "main": "./extension.js",
+  "activationEvents": ["onUri"],
+  "license": "MIT"
+}

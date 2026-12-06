@@ -1,0 +1,39 @@
+# Data wrangling: CSV in, numbers out.
+printf 'name,dept,salary\nAnna,dev,5000\nBen,ops,4200\nCara,dev,5600\nDan,hr,3900\nEva,ops,4400\n' > staff.csv
+
+head -n 1 staff.csv
+
+tail -n +2 staff.csv | wc -l
+
+cut -d, -f1 staff.csv
+
+cut -d, -f2 staff.csv | tail -n +2 | sort | uniq -c
+
+tail -n +2 staff.csv | sort -t, -k3 -n
+
+tail -n +2 staff.csv | sort -t, -k3 -nr | head -n 1
+
+awk -F, 'NR>1 {s+=$3} END {print s}' staff.csv
+
+awk -F, 'NR>1 {print $1 " earns " $3}' staff.csv
+
+awk -F, '$2=="dev" {print $1}' staff.csv
+
+awk -F, 'NR>1 {n[$2]++} END {for (k in n) print k, n[k]}' staff.csv | sort
+
+grep ",ops," staff.csv | cut -d, -f1
+
+sed 's/,/;/g' staff.csv | head -n 2
+
+sed -n '2,3p' staff.csv
+
+tr ',' ' ' < staff.csv | head -n 2
+
+tr 'a-z' 'A-Z' < staff.csv | head -n 1
+
+paste -d, <(cut -d, -f1 staff.csv) <(cut -d, -f3 staff.csv) | head -n 2 # @loose
+
+grep -c . staff.csv
+
+sort staff.csv | uniq | wc -l
+

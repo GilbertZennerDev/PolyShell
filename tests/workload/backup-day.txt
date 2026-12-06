@@ -1,0 +1,63 @@
+# Files: organise, rename, copy, backup, clean.
+mkdir -p inbox
+
+cd inbox
+
+echo a > report-1.txt
+
+echo b > report-2.txt
+
+echo c > photo1.jpg
+
+echo d > photo2.jpg
+
+echo e > notes.md
+
+cd ..
+
+ls inbox
+
+mkdir -p sorted/docs sorted/images
+
+mv inbox/*.txt sorted/docs/
+
+mv inbox/*.jpg sorted/images/
+
+ls sorted/docs
+
+ls sorted/images
+
+ls inbox
+
+cp inbox/notes.md inbox/notes.bak
+
+ls inbox
+
+for f in sorted/docs/*.txt; do echo "found $f"; done
+
+for f in sorted/images/*.jpg; do mv "$f" "${f%.jpg}.jpeg"; done
+
+ls sorted/images
+
+mkdir -p backup
+
+cp -r sorted backup/
+
+find backup -type f | sort
+
+find backup -name "*.txt" | wc -l
+
+rm inbox/notes.bak
+
+test -f inbox/notes.md && echo yes
+
+test -d backup && echo dir
+
+[ -f nothing.txt ] || echo missing
+
+cat sorted/docs/report-1.txt sorted/docs/report-2.txt
+
+rm -r backup
+
+ls
+

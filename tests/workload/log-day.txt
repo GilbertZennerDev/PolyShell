@@ -1,0 +1,41 @@
+# Log analysis: find errors, count per hour/status, top talkers, extract fields.
+mkdir -p logs
+
+printf '10.0.0.1 - - [13/Nov/2026:10:01:02] "GET /index.html" 200 512\n10.0.0.2 - - [13/Nov/2026:10:01:09] "GET /api/users" 500 87\n10.0.0.1 - - [13/Nov/2026:10:02:11] "POST /api/login" 200 143\n10.0.0.3 - - [13/Nov/2026:11:15:40] "GET /missing" 404 0\n10.0.0.2 - - [13/Nov/2026:11:16:01] "GET /api/users" 500 87\n10.0.0.1 - - [13/Nov/2026:11:20:00] "GET /index.html" 200 512\n' > logs/access.log
+
+wc -l logs/access.log
+
+grep -c " 500 " logs/access.log
+
+grep " 500 " logs/access.log
+
+awk '{print $1}' logs/access.log | sort | uniq -c | sort -rn
+
+awk '{print $(NF-1)}' logs/access.log | sort | uniq -c
+
+awk '{s+=$NF} END {print s}' logs/access.log
+
+cut -d' ' -f1 logs/access.log | sort -u
+
+grep -v " 200 " logs/access.log | wc -l
+
+grep -E "GET /api" logs/access.log | awk '{print $7}' | sort | uniq -c
+
+sed 's/10\.0\.0\./host-/' logs/access.log | head -n 2
+
+head -n 3 logs/access.log | tail -n 1
+
+grep -n "404" logs/access.log
+
+grep -i "post" logs/access.log | cut -d' ' -f1
+
+grep -o '/api/[a-z]*' logs/access.log | sort -u
+
+sort -k7 logs/access.log | head -n 2
+
+grep 500 logs/access.log > logs/errors.log
+
+cat logs/errors.log | wc -l
+
+ls logs
+

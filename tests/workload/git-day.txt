@@ -1,0 +1,59 @@
+# Git daily loop: branch, change, merge, inspect.
+git init -q repo
+
+cd repo
+
+git config user.email dev@example.com
+
+git config user.name Dev
+
+git config core.autocrlf false
+
+echo "v1" > app.txt
+
+git add app.txt
+
+git commit -q -m "first"
+
+git branch -m main
+
+git checkout -q -b feature
+
+echo "v2" >> app.txt
+
+git commit -q -am "second"
+
+git log --oneline | wc -l
+
+git branch
+
+git checkout -q main
+
+cat app.txt
+
+git merge -q feature
+
+cat app.txt
+
+git status --short
+
+echo "wip" > wip.txt
+
+git status --short
+
+git diff --stat # @loose
+
+git log --format=%s
+
+git log --oneline | head -n 1 | cut -d' ' -f2-
+
+git tag v1.0
+
+git tag
+
+git rev-parse --abbrev-ref HEAD
+
+git ls-files
+
+git show --stat HEAD | head -n 1 | cut -c1-6 | wc -c # @loose
+

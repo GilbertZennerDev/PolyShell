@@ -1,0 +1,85 @@
+# Ops and scripting: multi-line blocks, heredocs, substitution, functions people really paste.
+# Blocks are separated by blank lines. "# @loose" at the end of a line = only check that nothing errors.
+
+mkdir -p site/data && cd site
+
+cat > config.env <<'EOT'
+HOST=localhost
+PORT=8080
+DEBUG=true
+EOT
+
+cat config.env
+
+PORT=$(grep PORT config.env | cut -d= -f2)
+echo "port is $PORT"
+
+COUNT=$(ls | wc -l)
+echo "files: $COUNT"
+
+for n in alpha beta gamma
+do
+  echo "item-$n" > "data/$n.txt"
+done
+ls data
+
+if [ -f config.env ]; then
+  echo "config found"
+else
+  echo "config missing"
+fi
+
+if [ ! -d backup ]; then mkdir backup && echo "backup created"; fi
+
+i=0
+while [ $i -lt 3 ]; do
+  i=$((i+1))
+  echo "loop $i"
+done
+
+greet() {
+  echo "hello $1"
+}
+greet world
+
+ls data | while read f; do echo "got $f"; done
+
+cat data/*.txt | sort -r
+
+find data -name "*.txt" | wc -l
+
+find data -type f -name "*.txt" -exec wc -c {} \; # @loose
+
+grep -l item data/*.txt
+
+grep -rn "item" data | head -n 2
+
+echo "a,b,c" | tr ',' '\n'
+
+echo "Hello World" | tr 'a-z' 'A-Z'
+
+echo "one two three" | awk '{print $2}'
+
+echo "  padded  " | sed 's/^ *//;s/ *$//'
+
+seq 1 5 | paste -sd+ -
+
+echo "line1" > multi.txt && echo "line2" >> multi.txt && cat multi.txt
+
+test -f nothere.txt || echo "no such file"
+
+ls nothere.txt 2>/dev/null || echo "ls failed quietly"
+
+curl --version | head -n 1 # @loose
+
+date +%Y | grep -c 20
+
+basename "$(pwd)"
+
+du -sh data # @loose
+
+stat -c %s config.env # @loose
+
+xargs -n1 echo < config.env
+
+cd .. && rm -rf site && echo gone
