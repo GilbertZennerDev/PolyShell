@@ -31,6 +31,24 @@ polyshell> explain tar -xzf a.tgz | head
 
 The `↳` line is the translation. You always see what really runs, so you also learn the PowerShell side while you work.
 
+## Download (no compiling)
+
+1. Get the zip: [PolyShell-v0.1.0-windows-x64.zip](https://github.com/GilbertZennerDev/PolyShell/releases/download/v0.1.0/PolyShell-v0.1.0-windows-x64.zip) (1.6 MB). All releases: [Releases](https://github.com/GilbertZennerDev/PolyShell/releases/latest).
+2. Unzip it anywhere.
+3. Double-click `polyshell.exe`.
+
+You need [PowerShell 7](https://learn.microsoft.com/powershell/scripting/install/installing-powershell-on-windows) installed. The exe is not code-signed yet, so Windows SmartScreen may warn on the first start: click "More info", then "Run anyway". If you prefer to check first, the SHA-256 of the zip is `125e9609c9cc6f0bc1f275dbca03811c0a6473e13d1f82b09c16b1ff4c136927`.
+
+### Linux (no compiling)
+
+```bash
+curl -LO https://github.com/GilbertZennerDev/PolyShell/releases/download/v0.1.0/PolyShell-v0.1.0-linux-x64.tar.gz
+tar xzf PolyShell-v0.1.0-linux-x64.tar.gz
+./PolyShell-v0.1.0-linux-x64/polyshell
+```
+
+The binary is statically linked (x86-64), so it needs no extra libraries. Tested on Ubuntu 26.04 (WSL). SHA-256 of the archive: `906868b0b8d658b288435d835515cb5c8d4aa99f11eb322cafc1f1e1c3ab00c7`. On Linux the lines run in Bash; PowerShell is only needed if you want to run `.ps1` scripts.
+
 ## Try it in 30 seconds
 
 1. Start `polyshell`.
@@ -49,9 +67,9 @@ The `↳` line is the translation. You always see what really runs, so you also 
 - **`cc` / `compile`:** finds a compiler and builds.
 - **Comfort:** Tab completion, line editor, Ctrl+C stops a running script, separate windows with `new`, VS Code terminal profile.
 
-## Build it
+## Build it yourself (optional)
 
-You need CMake and a C++ compiler. On Windows:
+Only if you want to change the code. You need CMake and a C++ compiler. On Windows:
 
 ```powershell
 cmake -S . -B out/vs
@@ -70,7 +88,7 @@ cd out/vs; ctest -C Release                                      # 14 test targe
 
 ## Honest limits
 
-- Windows with PowerShell 7 is the main target. Linux with Bash works too. **macOS/zsh is not tested.**
+- Windows with PowerShell 7 is the main target. Linux with Bash works too (tested on Ubuntu 26.04 under WSL; the `.ps1` script tests need `pwsh` and were not run there). **macOS/zsh is not tested.**
 - It is a translator with a fixed rule table, not a full Bash. If a command or flag is not in the table, it is passed on to PowerShell as it is.
 - `cd NAME` searches a fixed list of folders (set for my machine). Change it before you rely on it.
 - Programs that need the keyboard (python, ssh, vim) run in their own way.
