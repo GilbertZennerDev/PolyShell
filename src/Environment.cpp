@@ -8,14 +8,11 @@
 #if defined(_WIN32)
 #define NOMINMAX
 #include <windows.h>
+#include "Util.h"
+using util::toLower;
 #endif
 
 namespace {
-
-std::string toLower(std::string s) {
-    std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return std::tolower(c); });
-    return s;
-}
 
 // Strips surrounding quotes some /etc/os-release values wrap their content in.
 std::string stripQuotes(std::string value) {

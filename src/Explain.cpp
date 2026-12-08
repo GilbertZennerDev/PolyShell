@@ -4,6 +4,8 @@
 #include <cctype>
 #include <map>
 #include <sstream>
+#include "Util.h"
+using util::toLower;
 
 namespace explain {
 namespace {
@@ -125,11 +127,6 @@ const std::map<std::string, std::string>& aliases() {
     return a;
 }
 
-std::string lower(std::string s) {
-    std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-    return s;
-}
-
 std::vector<std::string> split(const std::string& s, char sep) {
     std::vector<std::string> out;
     std::string cur;
@@ -236,7 +233,7 @@ void describeFlag(const Info* info, bool powershell, const std::string& tok, std
     std::string value;
     size_t eq = t.find('=');
     if (eq != std::string::npos) { value = t.substr(eq + 1); t = t.substr(0, eq); }
-    std::string key = powershell ? lower(t) : t;
+    std::string key = powershell ? toLower(t) : t;
     auto find = [&](const std::string& k) -> const std::string* {
         if (!info) return nullptr;
         auto it = info->flags.find(k);
@@ -302,14 +299,14 @@ std::vector<Line> explainCommand(const std::string& command) {
                 out.push_back({0, tok.text, "sets a variable for the command that follows"});
                 continue;
             }
-            std::string name = lower(tok.text);
+            std::string name = toLower(tok.text);
             auto al = aliases().find(name);
             if (al != aliases().end()) name = al->second;
             auto it = infos().find(name);
             info = it == infos().end() ? nullptr : &it->second;
             powershell = name.find('-') != std::string::npos;
             std::string meaning = info ? info->summary : "(not in my list yet)";
-            if (al != aliases().end() && al->second != lower(tok.text)) meaning += " [short for " + al->second + "]";
+            if (al != aliases().end() && al->second != toLower(tok.text)) meaning += " [short for " + al->second + "]";
             out.push_back({0, tok.text, meaning});
             expectProgram = (name == "sudo" || name == "time" || name == "nohup");
             positional = 0;

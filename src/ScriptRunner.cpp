@@ -4,6 +4,8 @@
 #include <cstdlib>
 #include <filesystem>
 #include <vector>
+#include "Util.h"
+using util::toLower;
 
 namespace {
 
@@ -32,11 +34,6 @@ const Launcher kLaunchers[] = {
     {".cmd", "cmd", "cmd /c", true},
 };
 
-std::string lower(std::string s) {
-    for (char& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-    return s;
-}
-
 bool onPath(const std::string& prog, bool windows) {
     if (windows && prog == "cmd") return true;
     const char* p = std::getenv("PATH");
@@ -62,7 +59,7 @@ bool onPath(const std::string& prog, bool windows) {
 }  // namespace
 
 std::string interpreterFor(const std::string& ext, bool hostIsWindows) {
-    std::string e = lower(ext);
+    std::string e = toLower(ext);
     for (const auto& l : kLaunchers) {
         if (e != l.ext || (l.windowsOnly && !hostIsWindows)) continue;
         std::string prefix = l.prefix;
@@ -109,7 +106,7 @@ std::optional<ScriptCall> scriptCallsIn(const std::string& line, const std::stri
         if (!atStart) { out += raw; continue; }
         atStart = false;
 
-        std::string lw = lower(word);
+        std::string lw = toLower(word);
         if (lw == "cd" || lw == "set-location" || lw == "sl") {
             // Remember the folder so "cd x && script.ps1" finds the file in x.
             size_t j = i;
@@ -142,7 +139,7 @@ std::optional<ScriptCall> scriptCallsIn(const std::string& line, const std::stri
             out += raw;
             continue;
         }
-        std::string ext = lower(word.substr(dot));
+        std::string ext = toLower(word.substr(dot));
         const Launcher* hit = nullptr;
         for (const auto& l : kLaunchers)
             if (ext == l.ext && (!l.windowsOnly || hostIsWindows)) hit = &l;
@@ -199,7 +196,7 @@ std::optional<ScriptCall> scriptCall(const std::string& line, const std::string&
     size_t slash = word.find_last_of("/\\");
     if (dot == std::string::npos || (slash != std::string::npos && dot < slash) || dot + 1 == word.size())
         return std::nullopt;
-    std::string ext = lower(word.substr(dot));
+    std::string ext = toLower(word.substr(dot));
 
     const Launcher* hit = nullptr;
     for (const auto& l : kLaunchers)
@@ -257,7 +254,7 @@ std::optional<std::string> codeScriptLine(const std::string& line, const std::ve
     size_t dot = name.find_last_of('.');
     size_t slash = name.find_last_of("/\\");
     bool hasExt = dot != std::string::npos && (slash == std::string::npos || dot > slash) && dot + 1 < name.size() &&
-                  knownExt(lower(name.substr(dot)));
+                  knownExt(toLower(name.substr(dot)));
 
     std::vector<fs::path> bases;
     fs::path np(name);

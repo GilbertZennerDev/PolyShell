@@ -47,6 +47,8 @@
 #include <unordered_map>
 #include <vector>
 
+#include "Util.h"
+using util::trimBlanks;
 #if defined(_WIN32)
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -80,13 +82,6 @@ CliOptions parseArgs(int argc, char** argv) {
         else if (arg.rfind("--cwd=", 0) == 0) opts.startDir = arg.substr(6);
     }
     return opts;
-}
-
-std::string trim(const std::string& s) {
-    size_t start = s.find_first_not_of(" \t");
-    if (start == std::string::npos) return "";
-    size_t end = s.find_last_not_of(" \t");
-    return s.substr(start, end - start + 1);
 }
 
 // Translated commands that failed in the real shell are noted in ~/.polyshell_unknown.log
@@ -244,7 +239,7 @@ bool handleAliasCommand(const std::string& line, std::unordered_map<std::string,
         return true;
     }
     if (line.rfind("unalias ", 0) == 0) {
-        std::string name = trim(line.substr(8));
+        std::string name = trimBlanks(line.substr(8));
         bool had = aliases.erase(name) > 0;
         bool saved = removeAlias(name);
         if (!had && !saved) std::cout << "polyshell: no alias '" << name << "'\n";
@@ -252,11 +247,11 @@ bool handleAliasCommand(const std::string& line, std::unordered_map<std::string,
         return true;
     }
     if (line.rfind("alias ", 0) != 0) return false;
-    std::string rest = trim(line.substr(6));
+    std::string rest = trimBlanks(line.substr(6));
     auto eq = rest.find('=');
     if (eq == std::string::npos || eq == 0) return false;  // let the shell show/handle other forms
-    std::string name = trim(rest.substr(0, eq));
-    std::string value = trim(rest.substr(eq + 1));
+    std::string name = trimBlanks(rest.substr(0, eq));
+    std::string value = trimBlanks(rest.substr(eq + 1));
     if (value.size() >= 2 && (value.front() == '"' || value.front() == '\'') && value.back() == value.front())
         value = value.substr(1, value.size() - 2);
     if (name.empty() || value.empty() || name.find_first_of(" \t") != std::string::npos) return false;
@@ -575,7 +570,7 @@ std::string applySmartCd(const std::string& line, const std::string& currentDir,
 
         std::optional<std::string> pick = editor.readLine("number (Enter = cancel)> ");
         if (!pick) return "";
-        std::string p = trim(*pick);
+        std::string p = trimBlanks(*pick);
         if (p.empty() || p.find_first_not_of("0123456789") != std::string::npos) return "";
         size_t n = std::stoul(p);
         if (n < 1 || n > std::min(matches.size(), kShown)) return "";
@@ -735,7 +730,7 @@ void runWorkloadDemo(ShellBackend& backend, bool hostIsWindows, bool dryRun, con
     for (const char* stepText : wl->steps) {
         ++n;
         std::string block = stepText;
-        std::string line = trim(joinBashBlock(block));
+        std::string line = trimBlanks(joinBashBlock(block));
         std::string tool = line.substr(0, line.find(' '));
         bool needsTool = tool == "git" || tool == "node" || tool == "npm" || tool == "python" || tool == "python3";
         bool missing = false;
@@ -747,7 +742,7 @@ void runWorkloadDemo(ShellBackend& backend, bool hostIsWindows, bool dryRun, con
         std::string translated = dir ? translateLine(line, *dir) : line;
         if (mode == 2) {
             std::optional<std::string> key = ask("\n[Enter = step " + std::to_string(n) + "/" + std::to_string(total) + ", q = stop] ");
-            if (!key || trim(*key) == "q") break;
+            if (!key || trimBlanks(*key) == "q") break;
         }
         std::cout << "\n" << paint(Role::Accent, "Step " + std::to_string(n) + "/" + std::to_string(total)) << "\n";
         if (show) { pause(300); Typer() << "  " << paint(Role::Dim, "1. you type (Bash):") << "\n"; }
@@ -1285,7 +1280,7 @@ int runConvert(int argc, char** argv) {
         ++lineNo;
         if (lineNo == 1 && line.rfind("\xEF\xBB\xBF", 0) == 0) line.erase(0, 3);
         if (!line.empty() && line.back() == '\r') line.pop_back();
-        std::string t = trim(line);
+        std::string t = trimBlanks(line);
         if (t.empty() || (t[0] == '#' && !(lineNo == 1 && t.rfind("#!", 0) == 0))) {
             result << line << "\n";
             continue;
@@ -1300,7 +1295,7 @@ int runConvert(int argc, char** argv) {
             bool block = !t.empty() && (t.back() == '\\' || t.back() == '`' || t.back() == '{' || t.front() == '}' || t.find("<<") != std::string::npos);
             for (const char* k : kBlock) {
                 std::string kw = k;
-                if (t == trim(kw) || (kw.back() == ' ' && t.rfind(kw, 0) == 0)) block = true;
+                if (t == trimBlanks(kw) || (kw.back() == ' ' && t.rfind(kw, 0) == 0)) block = true;
             }
             if (block) blocks.push_back(lineNo);
         }
@@ -1479,7 +1474,7 @@ int main(int argc, char** argv) {
     // "now COMMAND" typed while something runs: translate it and start it as a job right away.
     if (!cli.dryRun) {
         typeAhead.setNowHandler([&](const std::string& typed) -> std::string {
-            std::string cmd = trim(typed);
+            std::string cmd = trimBlanks(typed);
             if (auto phrase = phraseToBash(cmd)) cmd = *phrase;
             cmd = arrowToPipe(cmd);
             cmd = expandDashPaths(cmd, hostIsWindows, direction == Direction::PowerShellToBash);
@@ -1526,7 +1521,7 @@ int main(int argc, char** argv) {
             size_t at = st.find("{msg}");
             if (at == std::string::npos) continue;
             std::optional<std::string> msg = editor.readLine(paint(Role::Dim, "  message ") + paint(Role::Accent, kPrompt) + " ");
-            std::string m = msg ? trim(*msg) : "";
+            std::string m = msg ? trimBlanks(*msg) : "";
             if (msg) editor.forgetLast(*msg);
             m.erase(std::remove_if(m.begin(), m.end(), [](char c) { return c == '"' || c == '$' || c == '`' || c == '\\'; }), m.end());
             if (m.empty()) {
@@ -1541,7 +1536,7 @@ int main(int argc, char** argv) {
         if (s.confirm) {
             std::optional<std::string> ok = editor.readLine(paint(Role::Error, "  This changes something for good.") + " Run? [y/N] ");
             if (ok) editor.forgetLast(*ok);
-            std::string a = ok ? trim(*ok) : "";
+            std::string a = ok ? trimBlanks(*ok) : "";
             if (a != "y" && a != "Y" && a != "yes") {
                 std::cout << paint(Role::Dim, "  cancelled") << "\n";
                 return;
@@ -1569,13 +1564,16 @@ int main(int argc, char** argv) {
     const std::string recentFile = homeDirectory() + "/.polyshell_recent";
     std::string prevDir;  // for `cd -`; kept here because a Ctrl+C restarts the backend
 
+    int clearAfter = config.clearAfter;
+    size_t linesSinceClear = 0;
+
     while (true) {
         std::cout << jobs.reap();
         setWindowTitle((currentDir.empty() ? std::string("polyshell") : baseName(currentDir)) + " - PolyShell");
         std::optional<std::string> input = nextInput(makePrompt(currentDir));
         if (!input) break;
 
-        std::string line = trim(*input);
+        std::string line = trimBlanks(*input);
         if (cleanOn && !line.empty()) {
             std::vector<std::string> fixes;
             std::string cleaned = cleanCommand(line, &fixes);
@@ -1588,6 +1586,18 @@ int main(int argc, char** argv) {
             }
         }
         if (line.empty()) continue;
+        if (clearAfter > 0 && linesSinceClear >= static_cast<size_t>(clearAfter)) {
+            std::cout << "\x1b[2J\x1b[3J\x1b[H" << paint(Role::Dim, "  (cleared after " + std::to_string(linesSinceClear) + " lines)") << "\n" << makePrompt(currentDir) << line << "\n";
+            linesSinceClear = 0;
+        }
+        if (line.rfind("autoclear", 0) == 0 && (line.size() == 9 || line[9] == ' ')) {
+            std::string arg = trimBlanks(line.substr(9));
+            if (arg == "off" || arg == "0") clearAfter = 0;
+            else if (!arg.empty() && arg.size() < 6 && arg.find_first_not_of("0123456789") == std::string::npos) clearAfter = std::stoi(arg);
+            else if (!arg.empty()) { std::cout << "  usage: autoclear <lines> | autoclear off" << "\n"; continue; }
+            std::cout << paint(Role::Dim, clearAfter > 0 ? "Console clears itself after " + std::to_string(clearAfter) + " lines." : "Auto-clear is off.") << "\n";
+            continue;
+        }
         if (!pending.empty() && line.size() == 1 && line[0] >= '1' && line[0] <= '9' &&
             static_cast<size_t>(line[0] - '0') <= pending.size()) {
             editor.forgetLast(line);  // a digit is a pick, not a command
@@ -1678,10 +1688,10 @@ int main(int argc, char** argv) {
             while (bashInputIncomplete(block) && blanks < 2) {
                 std::optional<std::string> more = nextInput("> ");
                 if (!more) break;
-                blanks = trim(*more).empty() ? blanks + 1 : 0;
+                blanks = trimBlanks(*more).empty() ? blanks + 1 : 0;
                 block += "\n" + *more;
             }
-            line = trim(joinBashBlock(block));
+            line = trimBlanks(joinBashBlock(block));
             if (line.empty()) continue;
         }
         // restart: the same PolyShell again, in the folder you are in now.
@@ -1735,7 +1745,7 @@ int main(int argc, char** argv) {
             continue;
         }
         if (line.rfind("demo ", 0) == 0) {
-            std::vector<std::string> dw = splitWords(trim(line.substr(5)));
+            std::vector<std::string> dw = splitWords(trimBlanks(line.substr(5)));
             int dmode = 0;
             if (dw.size() > 1 && dw[1] == "play") dmode = 1;
             else if (dw.size() > 1 && dw[1] == "step") dmode = 2;
@@ -1869,12 +1879,12 @@ int main(int argc, char** argv) {
             continue;
         }
         if (line == "wizard" || line.rfind("wizard ", 0) == 0) {
-            std::vector<std::string> steps = explainer::runWizard(line.size() > 7 ? trim(line.substr(7)) : "", explainerAsk, explainerCtx);
+            std::vector<std::string> steps = explainer::runWizard(line.size() > 7 ? trimBlanks(line.substr(7)) : "", explainerAsk, explainerCtx);
             injected.assign(steps.begin(), steps.end());
             continue;
         }
         if (line == "explain" || line.rfind("explain ", 0) == 0) {
-            std::string what = line.size() > 8 ? trim(line.substr(8)) : "";
+            std::string what = line.size() > 8 ? trimBlanks(line.substr(8)) : "";
             if (what.empty()) { std::cout << "Usage: explain <command>   e.g. explain tar -xzf a.tgz\n"; continue; }
             std::cout << "\n";
             if (auto phrase = phraseToBash(what)) {
@@ -1890,7 +1900,7 @@ int main(int argc, char** argv) {
             continue;
         }
         if (line.rfind("help ", 0) == 0 && line != "help words") {
-            std::string topic = trim(line.substr(5));
+            std::string topic = trimBlanks(line.substr(5));
             if (printCommandHelp(topic)) continue;
             if (!topic.empty() && !std::isdigit(static_cast<unsigned char>(topic[0]))) {
                 if (const explainer::Topic* et = explainer::findTopic(topic)) { explainer::showTopic(*et); continue; }
@@ -1903,7 +1913,7 @@ int main(int argc, char** argv) {
             continue;
         }
         if (line == "theme" || line.rfind("theme ", 0) == 0) {
-            std::string name = trim(line.substr(5));
+            std::string name = trimBlanks(line.substr(5));
             if (name.empty()) printThemes();
             else if (setTheme(name)) std::cout << "Theme: " << paint(Role::Typed, name) << " " << paint(Role::Dim, "(saved)") << "\n";
             else printThemes();
@@ -1934,7 +1944,7 @@ int main(int argc, char** argv) {
             return line.rfind(p, 0) == 0 && (line.size() == p.size() || line[p.size()] == ' ');
         };
         if (line == "exec" || line == "exec list" || execVerb("add") || execVerb("remove")) {
-            std::string rest = trim(line.substr(4));
+            std::string rest = trimBlanks(line.substr(4));
             std::string verb = rest.substr(0, rest.find(' '));
             if (rest.empty() || verb == "list") {
                 if (config.scriptDirs.empty()) std::cout << "No script folders yet. Add one: exec add C:/dev/scripts\n";
@@ -1943,7 +1953,7 @@ int main(int argc, char** argv) {
             }
             bool isAdd = verb == "add", isRemove = verb == "remove";
             if (!isAdd && !isRemove) { std::cout << "Usage: exec add FOLDER | exec remove FOLDER | exec list\n"; continue; }
-            std::string arg = normalizeConfigPath(trim(rest.substr(verb.size())));
+            std::string arg = normalizeConfigPath(trimBlanks(rest.substr(verb.size())));
             std::error_code sec;
             if (arg.empty() || arg == ".") arg = currentDir;
             if (isAdd) {
@@ -1975,13 +1985,14 @@ int main(int argc, char** argv) {
         // handle ("Das Handle ist ungültig"); clear our terminal directly.
         if (line == "clear" || line == "cls" || line == "Clear-Host") {
             std::cout << "\x1b[2J\x1b[3J\x1b[H" << std::flush;
+            linesSinceClear = 0;
             continue;
         }
         // C/C++ Compiler: `cc file.cpp` or `compile file.cpp -o exe`
         if (line.rfind("cc ", 0) == 0 || line.rfind("cc\t", 0) == 0 ||
             line.rfind("compile ", 0) == 0 || line.rfind("compile\t", 0) == 0) {
             std::string cmd = line.rfind("compile", 0) == 0 ? "compile" : "cc";
-            std::string args = trim(line.substr(cmd.size()));
+            std::string args = trimBlanks(line.substr(cmd.size()));
             std::vector<std::string> argList = splitQuoted(args);
 
             if (!argList.empty() && (argList[0] == "--setup" || argList[0] == "-S")) {
@@ -2006,7 +2017,7 @@ int main(int argc, char** argv) {
         }
         // GNU Make: `make` or `make target`
         if (line == "make" || line.rfind("make ", 0) == 0 || line.rfind("make\t", 0) == 0) {
-            std::string args = trim(line.substr(4));
+            std::string args = trimBlanks(line.substr(4));
             std::vector<std::string> argList = splitQuoted(args);
             runMake(argList);
             continue;
@@ -2056,7 +2067,7 @@ int main(int argc, char** argv) {
         if (auto found = codeScriptLine(line, config.scriptDirs, currentDir, hostIsWindows)) {
             line = *found;
         } else if (line.rfind("exec ", 0) == 0) {
-            std::string want = trim(line.substr(5));
+            std::string want = trimBlanks(line.substr(5));
             std::string wantName = want.substr(0, want.find_first_of(" \t"));
             std::cout << "polyshell: no script '" << wantName << "' in your script folders or in " << currentDir << " (see: exec list)\n";
             // Hint: the script may sit in a subfolder of the current folder (e.g. WebApps\whatsit\rebuild-all.ps1).
@@ -2104,7 +2115,7 @@ int main(int argc, char** argv) {
             for (size_t i = 0; i < recent.size(); ++i) std::cout << "  " << (i + 1) << ") " << recent[i] << "\n";
             std::optional<std::string> pick = editor.readLine("number (Enter = cancel)> ");
             if (!pick) continue;
-            std::string p = trim(*pick);
+            std::string p = trimBlanks(*pick);
             if (p.empty() || p.size() > 3 || p.find_first_not_of("0123456789") != std::string::npos) continue;
             size_t n = std::stoul(p);
             if (n < 1 || n > recent.size()) continue;
@@ -2279,6 +2290,7 @@ int main(int argc, char** argv) {
             std::cout << "  " << paint(Role::Dim, std::to_string(injected.size()) + " planned step" + (injected.size() == 1 ? "" : "s") + " dropped after the error") << "\n";
             injected.clear();
         }
+        linesSinceClear += static_cast<size_t>(std::count(output.begin(), output.end(), '\n')) + 2;
         if (!failed) showHint();
     }
 

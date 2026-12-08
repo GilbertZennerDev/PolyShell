@@ -4,20 +4,11 @@
 #include <cctype>
 #include <cstdlib>
 #include <fstream>
+#include "Util.h"
+using util::trim;
+using util::toLower;
 
 namespace {
-
-std::string trim(const std::string& s) {
-    size_t start = s.find_first_not_of(" \t\r\n");
-    if (start == std::string::npos) return "";
-    size_t end = s.find_last_not_of(" \t\r\n");
-    return s.substr(start, end - start + 1);
-}
-
-std::string toLower(std::string s) {
-    std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return std::tolower(c); });
-    return s;
-}
 
 } // namespace
 
@@ -112,6 +103,9 @@ Config loadConfig() {
         } else if (key == "notify_after") {
             if (!value.empty() && value.find_first_not_of("0123456789") == std::string::npos && value.size() < 6)
                 config.notifyAfter = std::stoi(value);
+        } else if (key == "clear_after") {
+            if (!value.empty() && value.find_first_not_of("0123456789") == std::string::npos && value.size() < 6)
+                config.clearAfter = std::stoi(value);
         }
     }
 

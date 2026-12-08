@@ -4,6 +4,8 @@
 #include <cctype>
 #include <filesystem>
 #include <fstream>
+#include "Util.h"
+using util::toLower;
 
 namespace fs = std::filesystem;
 
@@ -17,17 +19,12 @@ std::string firstLine(const fs::path& p) {
     return line;
 }
 
-std::string lower(std::string s) {
-    std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return std::tolower(c); });
-    return s;
-}
-
 bool sameDir(const std::string& a, const std::string& b) {
 #if defined(_WIN32)
     auto norm = [](std::string s) {
         for (char& c : s) if (c == '/') c = '\\';
         while (s.size() > 3 && s.back() == '\\') s.pop_back();
-        return lower(s);
+        return toLower(s);
     };
     return norm(a) == norm(b);
 #else

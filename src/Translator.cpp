@@ -6,6 +6,8 @@
 #include <cstdlib>
 #include <sstream>
 #include <vector>
+#include "Util.h"
+using util::trimBlanks;
 
 namespace {
 
@@ -662,20 +664,13 @@ std::string translateSegment(const std::vector<Token>& tokens, Direction dir) {
 // `for f in *.txt; do echo $f; done`, not a multi-line script pasted in.
 // ---------------------------------------------------------------------------
 
-std::string trim(const std::string& s) {
-    size_t a = s.find_first_not_of(" \t");
-    if (a == std::string::npos) return "";
-    size_t b = s.find_last_not_of(" \t");
-    return s.substr(a, b - a + 1);
-}
-
 // Slices the original line text spanned by tokens [from, to), trimmed.
 std::string sliceTokens(const std::string& line, const std::vector<Token>& tokens, size_t from, size_t to) {
     if (from >= tokens.size() || to > tokens.size() || from >= to) return "";
     size_t startPos = tokens[from].start;
     size_t endPos = (to < tokens.size()) ? tokens[to].start : line.size();
     if (endPos < startPos) return "";
-    return trim(line.substr(startPos, endPos - startPos));
+    return trimBlanks(line.substr(startPos, endPos - startPos));
 }
 
 // Scans tokens from `from` for a Word token whose text is one of `targets`,
@@ -755,7 +750,7 @@ std::string translateForList(const std::string& listText, Direction dir) {
 // command and treating its output as the condition -- an approximation,
 // since PowerShell has no direct exit-code-as-boolean equivalent here.
 std::string translateCondition(const std::string& text, Direction dir) {
-    std::string t = trim(text);
+    std::string t = trimBlanks(text);
     auto tokens = tokenize(t);
     if (!tokens.empty() && tokens[0].type == TokenType::Word && (tokens[0].text == "[" || tokens[0].text == "test")) {
         std::vector<std::string> args;
@@ -905,7 +900,7 @@ size_t findClosingBrace(const std::string& s, size_t open) {
 // (no trailing chained commands after the closing brace).
 std::string tryTranslateFunctionDef(const std::string& line, Direction dir) {
     if (dir != Direction::BashToPowerShell) return "";
-    std::string s = trim(line);
+    std::string s = trimBlanks(line);
     if (s.empty() || s.back() != '}') return "";
 
     std::string name;
@@ -944,7 +939,7 @@ std::string tryTranslateFunctionDef(const std::string& line, Direction dir) {
 // A whole line wrapped in `( ... )` -- bash subshell grouping.
 std::string tryTranslateSubshell(const std::string& line, Direction dir) {
     if (dir != Direction::BashToPowerShell) return "";
-    std::string s = trim(line);
+    std::string s = trimBlanks(line);
     if (s.size() < 2 || s.front() != '(' || s.back() != ')') return "";
     int depth = 0;
     for (size_t i = 0; i < s.size(); ++i) {
@@ -1027,8 +1022,8 @@ std::string translateLine(const std::string& rawLine, Direction dir) {
             if (defHead) {
                 size_t close = findClosingBrace(line, brace);
                 if (close != std::string::npos && close + 1 < line.size()) {
-                    std::string def = tryTranslateFunctionDef(trim(line.substr(0, close + 1)), dir);
-                    std::string rest = trim(line.substr(close + 1));
+                    std::string def = tryTranslateFunctionDef(trimBlanks(line.substr(0, close + 1)), dir);
+                    std::string rest = trimBlanks(line.substr(close + 1));
                     while (!rest.empty() && (rest[0] == ';' || rest[0] == ' ')) rest.erase(0, 1);
                     if (!def.empty()) return rest.empty() ? def : def + " ; " + translateLine(rest, dir);
                 }
@@ -1261,7 +1256,7 @@ std::string joinBashBlock(const std::string& text) {
         out += (open ? " " : "; ") + piece;
     };
     for (size_t li = 0; li < lines.size(); ++li) {
-        std::string t = trim(lines[li]);
+        std::string t = trimBlanks(lines[li]);
         if (t.empty() || t[0] == '#') continue;
         HeredocMark hd;
         if (!findHeredoc(t, hd)) { append(t); continue; }
@@ -1285,11 +1280,11 @@ std::string joinBashBlock(const std::string& text) {
             }
             args += " " + q;
         }
-        std::string cmd = trim(t.substr(0, hd.start) + " " + t.substr(hd.end));
+        std::string cmd = trimBlanks(t.substr(0, hd.start) + " " + t.substr(hd.end));
         std::string print = body.empty() ? "printf ''" : "printf '%s\\n'" + args;
         std::string piece;
         if (cmd == "cat") piece = print;
-        else if (cmd.rfind("cat >", 0) == 0) piece = print + " " + trim(cmd.substr(3));
+        else if (cmd.rfind("cat >", 0) == 0) piece = print + " " + trimBlanks(cmd.substr(3));
         else piece = print + " | " + cmd;
         append(piece);
     }

@@ -5,22 +5,13 @@
 #include <filesystem>
 #include <map>
 #include <set>
+#include "Util.h"
+using util::trim;
+using util::toLower;
 
 namespace nextcmd {
 
 namespace {
-
-std::string trim(const std::string& s) {
-    size_t a = s.find_first_not_of(" \t\r\n");
-    if (a == std::string::npos) return "";
-    size_t b = s.find_last_not_of(" \t\r\n");
-    return s.substr(a, b - a + 1);
-}
-
-std::string lower(std::string s) {
-    for (char& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-    return s;
-}
 
 std::vector<std::string> words(const std::string& s) {
     std::vector<std::string> out;
@@ -51,7 +42,7 @@ std::string normalize(const std::string& line) {
     std::string s = trim(line.substr(0, line.find('\n')));
     if (s.rfind("sudo ", 0) == 0) s = trim(s.substr(5));
     size_t sp = s.find(' ');
-    std::string head = lower(s.substr(0, sp));
+    std::string head = toLower(s.substr(0, sp));
     static const std::map<std::string, std::string> ps = {
         {"set-location", "cd"}, {"get-childitem", "ls"}, {"get-content", "cat"}, {"remove-item", "rm"},
         {"copy-item", "cp"},    {"move-item", "mv"},     {"get-location", "pwd"}, {"new-item", "touch"}};
@@ -66,7 +57,7 @@ bool isOwnCommand(const std::string& head, const std::string& whole) {
                                               "theme", "cards",  "clean",   "jobs",   "update",  "clear",  "cls",
                                               "exit",  "quit",   "clear-host", "!!", "unknown-log", "terminal-profile",
                                               "wizard"};
-    if (own.count(lower(head))) return true;
+    if (own.count(toLower(head))) return true;
     return !whole.empty() && whole.find_first_not_of("0123456789") == std::string::npos;
 }
 
@@ -118,7 +109,7 @@ struct Builder {
 }  // namespace
 
 bool isDestructive(const std::string& line) {
-    std::string s = lower(normalize(line));
+    std::string s = toLower(normalize(line));
     std::vector<std::string> w = words(s);
     if (w.empty()) return false;
     const std::string& h = w[0];
@@ -148,10 +139,10 @@ std::string signature(const std::string& line) {
     std::vector<std::string> w = words(n);
     if (w.empty()) return "";
     if (isOwnCommand(w[0], n)) return "";
-    const std::string h = lower(w[0]);
+    const std::string h = toLower(w[0]);
     auto second = [&]() -> std::string {
         for (size_t i = 1; i < w.size(); ++i)
-            if (!w[i].empty() && w[i][0] != '-') return lower(w[i]);
+            if (!w[i].empty() && w[i][0] != '-') return toLower(w[i]);
         return "";
     };
     if (h == "git" || h == "docker") {
@@ -167,7 +158,7 @@ std::string signature(const std::string& line) {
             int seen = 0;
             for (size_t i = 1; i < w.size(); ++i) {
                 if (w[i].empty() || w[i][0] == '-') continue;
-                if (++seen == 2) return "npm run " + lower(w[i]);
+                if (++seen == 2) return "npm run " + toLower(w[i]);
             }
             return "npm run";
         }

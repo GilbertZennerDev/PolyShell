@@ -15,6 +15,7 @@ struct Config {
     std::string startDir;
     std::vector<std::string> scriptDirs;
     int notifyAfter = 30;
+    int clearAfter = 0;
 };
 
 Config loadConfig();

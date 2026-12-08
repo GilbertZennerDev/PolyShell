@@ -4,6 +4,8 @@
 #include <cctype>
 #include <filesystem>
 #include <map>
+#include "Util.h"
+using util::toLower;
 
 namespace {
 
@@ -53,11 +55,6 @@ const std::vector<Template>& templates() {
         {"sage {t}", "echo {t}", "", "", "sage hallo"},
     };
     return list;
-}
-
-std::string lower(std::string s) {
-    std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-    return s;
 }
 
 // Splits on spaces; "..." and '...' keep spaces and lose their quotes.
@@ -143,7 +140,7 @@ std::optional<std::string> phraseToBash(const std::string& line) {
         bool ok = true;
         for (size_t i = 0; i < pat.size() && ok; ++i) {
             if (pat[i].front() == '{') args[pat[i].substr(1, pat[i].size() - 2)] = words[i];
-            else ok = lower(words[i]) == pat[i];
+            else ok = toLower(words[i]) == pat[i];
         }
         if (!ok) continue;
 

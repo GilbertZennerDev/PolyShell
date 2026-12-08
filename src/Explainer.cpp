@@ -7,24 +7,15 @@
 #include <iostream>
 
 #include "Theme.h"
+#include "Util.h"
+using util::trim;
+using util::toLower;
 
 namespace explainer {
 
 namespace {
 
 namespace fs = std::filesystem;
-
-std::string trimmed(const std::string& s) {
-    size_t a = s.find_first_not_of(" \t\r\n");
-    if (a == std::string::npos) return "";
-    size_t b = s.find_last_not_of(" \t\r\n");
-    return s.substr(a, b - a + 1);
-}
-
-std::string lowered(std::string s) {
-    for (char& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-    return s;
-}
 
 bool isNumber(const std::string& s) {
     return !s.empty() && s.size() <= 3 && std::all_of(s.begin(), s.end(), [](unsigned char c) { return std::isdigit(c) != 0; });
@@ -43,7 +34,7 @@ bool isFolder(const std::string& path) {
 }
 
 std::string stripQuotes(std::string s) {
-    s = trimmed(s);
+    s = trim(s);
     if (s.size() >= 2 && (s.front() == '"' || s.front() == '\'') && s.back() == s.front()) s = s.substr(1, s.size() - 2);
     return s;
 }
@@ -211,7 +202,7 @@ std::optional<std::string> question(const Ask& ask, const std::string& text, con
     if (!hint.empty()) std::cout << "  " << paint(Role::Dim, hint) << "\n";
     auto in = ask("  " + bold(text) + (def.empty() ? "" : paint(Role::Dim, " [" + def + "]")) + ": ");
     if (!in) return std::nullopt;
-    std::string s = trimmed(*in);
+    std::string s = trim(*in);
     if (s == "q" || s == "quit") return std::nullopt;
     return s.empty() ? def : s;
 }
@@ -220,7 +211,7 @@ std::optional<std::string> question(const Ask& ask, const std::string& text, con
 std::optional<bool> yesNo(const Ask& ask, const std::string& text, bool def = true) {
     auto in = ask("  " + bold(text) + paint(Role::Dim, def ? " [Y/n]" : " [y/N]") + ": ");
     if (!in) return std::nullopt;
-    std::string s = lowered(trimmed(*in));
+    std::string s = toLower(trim(*in));
     if (s == "q" || s == "quit") return std::nullopt;
     if (s.empty()) return def;
     return s == "y" || s == "yes" || s == "j" || s == "ja";
@@ -331,7 +322,7 @@ std::vector<std::string> wizardNewScript(const Ask& ask, const Context& ctx) {
         auto n = question(ask, "1. Name of the script", "", "One word, for example: cleanup   (it becomes cleanup.ps1 in " + dir + ")");
         if (!n) return {};
         std::string nm = *n;
-        if (nm.size() > 4 && lowered(nm.substr(nm.size() - 4)) == ".ps1") nm.resize(nm.size() - 4);
+        if (nm.size() > 4 && toLower(nm.substr(nm.size() - 4)) == ".ps1") nm.resize(nm.size() - 4);
         if (!plainWord(nm) || nm.find('.') != std::string::npos) {
             std::cout << paint(Role::Error, "  Please use letters, digits, - and _ only.") << "\n";
             continue;
@@ -352,7 +343,7 @@ std::vector<std::string> wizardNewScript(const Ask& ask, const Context& ctx) {
     while (true) {
         auto l = ask("  " + paint(Role::Accent, "line " + std::to_string(lines.size() + 1)) + ": ");
         if (!l) return {};
-        std::string s = trimmed(*l);
+        std::string s = trim(*l);
         if (s == "q" && lines.empty()) return {};
         if (s.empty()) {
             if (lines.empty()) { std::cout << paint(Role::Dim, "  The script needs at least one line (or q to stop).") << "\n"; continue; }
@@ -489,7 +480,7 @@ const std::vector<Topic>& topics() {
 }
 
 const Topic* findTopic(const std::string& idOrNumber) {
-    std::string key = lowered(trimmed(idOrNumber));
+    std::string key = toLower(trim(idOrNumber));
     const auto& all = topics();
     if (isNumber(key)) {
         size_t n = static_cast<size_t>(std::stoi(key));
@@ -515,7 +506,7 @@ void showTopic(const Topic& t) {
 }
 
 std::vector<std::string> runWizard(const std::string& id, const Ask& ask, const Context& ctx) {
-    std::string key = lowered(trimmed(id));
+    std::string key = toLower(trim(id));
     if (isNumber(key)) {
         size_t n = static_cast<size_t>(std::stoi(key));
         if (n >= 1 && n <= wizards().size()) key = wizards()[n - 1].id;
@@ -536,7 +527,7 @@ std::vector<std::string> runMenu(const Ask& ask, const Context& ctx) {
         printMenu();
         auto in = ask("  your choice: ");
         if (!in) return {};
-        std::string s = trimmed(*in);
+        std::string s = trim(*in);
         if (s.empty() || s == "q" || s == "quit" || s == "exit") return {};
         if (s == "wizard" || s == "wizards" || s == "w") {
             std::cout << "\n";
@@ -544,7 +535,7 @@ std::vector<std::string> runMenu(const Ask& ask, const Context& ctx) {
                 std::cout << "  " << paint(Role::Accent, std::to_string(i + 1)) << "  " << wizards()[i].title << "\n";
             auto pick = ask("  which wizard (number, Enter = back): ");
             if (!pick) return {};
-            std::string p = trimmed(*pick);
+            std::string p = trim(*pick);
             if (p.empty()) continue;
             if (!isNumber(p) || std::stoi(p) < 1 || static_cast<size_t>(std::stoi(p)) > wizards().size()) {
                 std::cout << paint(Role::Dim, "  please type one of the numbers") << "\n";
@@ -563,13 +554,13 @@ std::vector<std::string> runMenu(const Ask& ask, const Context& ctx) {
         if (t->wizard.empty()) {
             auto back = ask(paint(Role::Dim, "  Enter = back to the list, q = leave: "));
             if (!back) return {};
-            std::string b = trimmed(*back);
+            std::string b = trim(*back);
             if (b == "q" || b == "quit") return {};
             continue;
         }
         auto next = ask(paint(Role::Dim, "  w = start the wizard, Enter = back to the list, q = leave: "));
         if (!next) return {};
-        std::string n = lowered(trimmed(*next));
+        std::string n = toLower(trim(*next));
         if (n == "q" || n == "quit") return {};
         if (n == "w" || n == "wizard" || n == "y" || n == "yes") {
             auto steps = runWizard(t->wizard, ask, ctx);

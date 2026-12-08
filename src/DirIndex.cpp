@@ -16,6 +16,8 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
+#include "Util.h"
+using util::toLower;
 #endif
 
 namespace fs = std::filesystem;
@@ -28,11 +30,6 @@ const char* kCacheHeader = "#polyshell-dirs v4";
 std::string rootsLine(const std::vector<std::string>& roots) {
     std::string s = "#roots";
     for (const auto& r : roots) s += "|" + r;
-    std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return std::tolower(c); });
-    return s;
-}
-
-std::string toLower(std::string s) {
     std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return std::tolower(c); });
     return s;
 }

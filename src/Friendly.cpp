@@ -5,13 +5,10 @@
 #include <sstream>
 
 #include "Theme.h"
+#include "Util.h"
+using util::toLower;
 
 namespace {
-
-std::string lowerCase(std::string s) {
-    std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-    return s;
-}
 
 bool contains(const std::string& hay, const char* needle) { return hay.find(needle) != std::string::npos; }
 
@@ -90,12 +87,12 @@ std::string stripAnsi(const std::string& s) {
 }
 
 std::vector<std::string> closestCommands(const std::string& name, const std::vector<std::string>& known) {
-    std::string n = lowerCase(name);
+    std::string n = toLower(name);
     if (n.size() < 2) return {};
     size_t limit = n.size() <= 3 ? 1 : 2;
     std::vector<std::pair<size_t, std::string>> found;
     for (const auto& k : known) {
-        size_t d = editDistance(n, lowerCase(k));
+        size_t d = editDistance(n, toLower(k));
         if (d > 0 && d <= limit) found.emplace_back(d, k);
     }
     std::sort(found.begin(), found.end());

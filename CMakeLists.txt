@@ -124,3 +124,26 @@ add_test(NAME newwindow_test COMMAND newwindow_test)
 add_executable(lineeditor_test tests/lineeditor_test.cpp src/Theme.cpp src/Config.cpp src/LineEditor.cpp)
 target_include_directories(lineeditor_test PRIVATE src)
 add_test(NAME lineeditor COMMAND lineeditor_test)
+
+# Own window with tiled terminals + suggestion sidebar (Dear ImGui + SDL2).
+# Off by default (downloads SDL2/ImGui): cmake -DPOLYSHELL_GUI=ON ..
+option(POLYSHELL_GUI "Build polyshell-gui" OFF)
+if(POLYSHELL_GUI)
+    include(FetchContent)
+    set(SDL_SHARED OFF CACHE BOOL "" FORCE)
+    set(SDL_STATIC ON CACHE BOOL "" FORCE)
+    set(SDL_TEST OFF CACHE BOOL "" FORCE)
+    FetchContent_Declare(SDL2 GIT_REPOSITORY https://github.com/libsdl-org/SDL GIT_TAG release-2.30.9 GIT_SHALLOW TRUE)
+    FetchContent_Declare(imgui GIT_REPOSITORY https://github.com/ocornut/imgui GIT_TAG v1.91.5 GIT_SHALLOW TRUE)
+    FetchContent_MakeAvailable(SDL2 imgui)
+    add_executable(polyshell-gui WIN32
+        gui/main_gui.cpp
+        src/ShellBackend.cpp src/Translator.cpp src/CommandMap.cpp src/NativeCommands.cpp
+        src/Phrases.cpp src/MappingConfig.cpp src/Config.cpp src/Next.cpp
+        ${imgui_SOURCE_DIR}/imgui.cpp ${imgui_SOURCE_DIR}/imgui_draw.cpp ${imgui_SOURCE_DIR}/imgui_tables.cpp
+        ${imgui_SOURCE_DIR}/imgui_widgets.cpp ${imgui_SOURCE_DIR}/backends/imgui_impl_sdl2.cpp
+        ${imgui_SOURCE_DIR}/backends/imgui_impl_sdlrenderer2.cpp)
+    target_include_directories(polyshell-gui PRIVATE src ${imgui_SOURCE_DIR} ${imgui_SOURCE_DIR}/backends)
+    target_compile_definitions(polyshell-gui PRIVATE POLYSHELL_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+    target_link_libraries(polyshell-gui PRIVATE SDL2::SDL2-static SDL2::SDL2main Threads::Threads)
+endif()

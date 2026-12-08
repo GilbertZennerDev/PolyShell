@@ -5,6 +5,9 @@
 #include <regex>
 #include <set>
 #include <unordered_map>
+#include "Util.h"
+using util::trim;
+using util::toLower;
 
 namespace {
 
@@ -23,13 +26,6 @@ bool replaceAll(std::string& s, const std::string& from, const std::string& to) 
         any = true;
     }
     return any;
-}
-
-std::string trimBoth(const std::string& s) {
-    size_t a = s.find_first_not_of(" \t\r\n");
-    if (a == std::string::npos) return "";
-    size_t b = s.find_last_not_of(" \t\r\n");
-    return s.substr(a, b - a + 1);
 }
 
 bool isLetter(char c) { return std::isalpha(static_cast<unsigned char>(c)) != 0; }
@@ -75,7 +71,7 @@ void stripWrappers(std::string& s, Fixes& fx) {
     static const std::regex fence("^```[A-Za-z0-9]*\\s*$");
     if (std::regex_match(s, fence)) { s.clear(); fx.add("code fence"); return; }
     if (s.size() >= 2 && s.front() == '`' && s.back() == '`' && s.find('`', 1) == s.size() - 1) {
-        s = trimBoth(s.substr(1, s.size() - 2));
+        s = trim(s.substr(1, s.size() - 2));
         fx.add("backticks");
     }
     static const std::regex psPrompt("^(PS )?[A-Za-z]:\\\\[^>]*>\\s+");
@@ -85,7 +81,7 @@ void stripWrappers(std::string& s, Fixes& fx) {
         s = s.substr(m.length());
         fx.add("copied prompt");
     } else if (s.size() > 2 && (s[0] == '$' || s[0] == '%') && s[1] == ' ' && s[2] != ' ') {
-        s = trimBoth(s.substr(2));
+        s = trim(s.substr(2));
         fx.add("copied prompt");
     }
 }
@@ -133,11 +129,6 @@ const std::set<std::string>& knownCommands() {
     return c;
 }
 
-std::string lower(std::string s) {
-    std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-    return s;
-}
-
 bool allUpper(const std::string& s) {
     return !s.empty() && std::all_of(s.begin(), s.end(), [](unsigned char c) { return std::isupper(c) != 0; });
 }
@@ -175,8 +166,8 @@ std::string cleanSegment(const std::string& seg, Fixes& fx) {
     }
 
     // LS -LA is not a thing: an ALL-CAPS known command (CAPS LOCK) becomes lowercase
-    if (allUpper(word) && knownCommands().count(lower(word))) {
-        word = lower(word);
+    if (allUpper(word) && knownCommands().count(toLower(word))) {
+        word = toLower(word);
         fx.add("caps lock");
     }
 
@@ -251,8 +242,8 @@ std::string cleanCommand(const std::string& line, std::vector<std::string>* fixe
     Fixes fx{fixes};
     std::string s = line;
     cleanCharacters(s, fx);
-    s = trimBoth(s); // outer whitespace is trimmed silently, not worth a note
+    s = trim(s); // outer whitespace is trimmed silently, not worth a note
     stripWrappers(s, fx);
     if (s.empty()) return s;
-    return trimBoth(cleanSegments(s, fx));
+    return trim(cleanSegments(s, fx));
 }
