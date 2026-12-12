@@ -15,6 +15,7 @@
 #include "ShellBackend.h"
 #include "SyntaxDetect.h"
 #include "Theme.h"
+#include "UpdateCheck.h"
 #include "Translator.h"
 #include "TypeAhead.h"
 #include "Jobs.h"
@@ -1391,6 +1392,11 @@ int main(int argc, char** argv) {
         if (!env.packageManager.empty()) facts += " \xC2\xB7 " + env.packageManager;
         std::cout << "\n  " << gradient("PolyShell") << "  "
                   << paint(Role::Dim, "Bash " + std::string(kSwap) + " PowerShell \xC2\xB7 " + facts) << "\n";
+    }
+
+    {
+        std::string note = updateMessage(checkForUpdate(POLYSHELL_SOURCE_DIR, POLYSHELL_BUILD_COMMIT));
+        if (!note.empty()) std::cout << note << '\n';
     }
 
     ShellBackend backend = direction == Direction::BashToPowerShell ? ShellBackend::forPowerShell()

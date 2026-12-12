@@ -44,10 +44,22 @@ add_executable(polyshell
     src/Workdir.cpp
     src/Explain.cpp
     src/Explainer.cpp
+    src/UpdateCheck.cpp
 )
 
+# Commit baked into the exe: the startup update check compares it with the source folder.
+execute_process(COMMAND git -C "${CMAKE_SOURCE_DIR}" rev-parse HEAD
+                OUTPUT_VARIABLE POLYSHELL_BUILD_COMMIT OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+if(NOT POLYSHELL_BUILD_COMMIT)
+    set(POLYSHELL_BUILD_COMMIT "unknown")
+endif()
+
 target_include_directories(polyshell PRIVATE src)
-target_compile_definitions(polyshell PRIVATE POLYSHELL_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+target_compile_definitions(polyshell PRIVATE POLYSHELL_SOURCE_DIR="${CMAKE_SOURCE_DIR}" POLYSHELL_BUILD_COMMIT="${POLYSHELL_BUILD_COMMIT}")
+
+add_executable(update_test tests/update_test.cpp src/UpdateCheck.cpp src/Theme.cpp src/Config.cpp)
+target_include_directories(update_test PRIVATE src)
+add_test(NAME update COMMAND update_test)
 
 if(WIN32)
     target_link_libraries(polyshell PRIVATE)
