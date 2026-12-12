@@ -211,6 +211,13 @@ std::string tr_mcd(const std::vector<std::string>& args) {
     return tr_mkdir({dir}) + "; Set-Location " + joinQuotedPS({dir});
 }
 
+// add_to_file "text" FILE: echo "text" >> FILE (Add-Content appends a line, keeps the encoding).
+std::string tr_add_to_file(const std::vector<std::string>& args) {
+    auto pa = splitFlags(args);
+    if (pa.operands.size() < 2) return "Write-Error 'usage: add_to_file \"text\" FILE'";
+    return "Add-Content -Path " + psQuote(pa.operands.back()) + " -Value " + psQuote(pa.operands[0]);
+}
+
 std::string tr_rmdir(const std::vector<std::string>& args) {
     // Only empty folders: Remove-Item without -Recurse asks before deleting a
     // folder that still has content, like bash's rmdir refuses to.
@@ -1714,7 +1721,7 @@ const std::unordered_map<std::string, Translator>& bashToPowerShellTable() {
         {"ls", tr_ls},       {"dir", tr_ls},
         {"cat", tr_cat},     {"rm", tr_rm},
         {"cp", tr_cp},       {"mv", tr_mv},
-        {"mkdir", tr_mkdir}, {"mcd", tr_mcd}, {"rmdir", tr_rmdir},
+        {"mkdir", tr_mkdir}, {"mcd", tr_mcd}, {"add_to_file", tr_add_to_file}, {"rmdir", tr_rmdir},
         {"touch", tr_touch}, {"grep", tr_grep},
         {"find", tr_find},   {"ps", tr_ps},
         {"kill", tr_kill},   {"pwd", tr_pwd}, {"true", tr_true}, {"false", tr_false},

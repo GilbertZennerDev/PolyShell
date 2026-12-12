@@ -1,0 +1,22 @@
+services:
+  poly-shell:
+    image: poly-shell:latest
+    build:
+      context: .
+    restart: unless-stopped
+    # No ports published — the shared edge Caddy in ../workflow-solved/edge's
+    # stack reverse-proxies to this container by service name over the shared
+    # network below, so this app never binds 80/443 on the host itself.
+    expose:
+      - "80"
+    networks:
+      - default
+      - edge
+
+networks:
+  # The shared edge Caddy on this Hetzner box is workflowsolved-caddy, part of
+  # the workflowsolved-edge compose stack (see ../touch-me/docker-compose.yml, which
+  # joins the same network for the same reason).
+  edge:
+    name: edge
+    external: true

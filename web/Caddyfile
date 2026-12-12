@@ -1,0 +1,25 @@
+:80 {
+	# No domain/ACME here — this Caddy only serves static files inside the
+	# container. TLS termination and public routing happen at the shared
+	# edge Caddy (workflowsolved-caddy) on the Hetzner box, which reverse-proxies
+	# to this container over the shared docker network. See
+	# /opt/workflow-solved/edge/caddy/Caddyfile for the public-facing
+	# poly-shell.workflowsolved.com block.
+	encode zstd gzip
+
+	root * /srv
+	file_server
+
+	# Vite hashes asset filenames — a hashed asset is either a byte-for-byte
+	# match or a 404, never a stale in-between, so it's safe to cache forever.
+	# index.html has a stable name and must be revalidated every time.
+	@immutable path /assets/*
+	header @immutable Cache-Control "public, max-age=31536000, immutable"
+	@html path / /index.html
+	header @html Cache-Control "no-cache"
+
+	# The ready-made polyshell.exe and latest.json (written by deploy.ps1): `update` must always
+	# see the newest one.
+	@download path /download/*
+	header @download Cache-Control "no-cache"
+}

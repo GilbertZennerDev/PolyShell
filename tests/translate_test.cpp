@@ -41,6 +41,8 @@ bool readLine(std::istream& in, std::string& line) {
 int main(int argc, char** argv) {
     bool dump = argc >= 3 && std::string(argv[1]) == "--dump";
     const char* path = dump ? argv[2] : (argc >= 2 ? argv[1] : "translate_cases.txt");
+    // --dump <datei> brew: Paketbefehle wie auf einem Mac (brew) statt apt ausgeben
+    if (dump && argc >= 4 && std::string(argv[3]) == "brew") setPackageTarget("brew");
     std::ifstream in(path);
     if (!in) {
         std::cerr << "cannot open " << path << "\n";
@@ -81,7 +83,7 @@ int main(int argc, char** argv) {
             std::cout << "FAIL brew: " << c.in << "\n  got:  " << got << "\n  want: " << c.want << "\n";
         }
     }
-    setPackageTarget("apt");
+    setPackageTarget(dump && argc >= 4 && std::string(argv[3]) == "brew" ? "brew" : "apt");
     std::string line;
     while (readLine(in, line)) {
         if (line.empty() || line[0] == '#') continue;

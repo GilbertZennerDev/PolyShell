@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PolyShell Docs</title>
+<meta name="description" content="Everything PolyShell can do and how to use it.">
+<style>
+  :root {
+    --bg: #f8fafc; --panel: #ffffff; --text: #0f172a; --dim: #475569; --line: #e2e8f0;
+    --accent: #0369a1; --code-bg: #f1f5f9; --code: #0f172a; --ok: #15803d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0b1120; --panel: #111a2e; --text: #e2e8f0; --dim: #94a3b8; --line: #1e293b;
+      --accent: #7dd3fc; --code-bg: #0b1120; --code: #e2e8f0; --ok: #4ade80;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0b1120; --panel: #111a2e; --text: #e2e8f0; --dim: #94a3b8; --line: #1e293b;
+    --accent: #7dd3fc; --code-bg: #0b1120; --code: #e2e8f0; --ok: #4ade80;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 1rem; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 24px 16px 80px; display: grid; gap: 32px; }
+  @media (min-width: 900px) { .wrap { grid-template-columns: 220px 1fr; } }
+  nav { font-size: 14px; }
+  @media (min-width: 900px) { nav { position: sticky; top: 24px; align-self: start; } }
+  nav .brand { font: 600 18px ui-monospace, Consolas, monospace; color: var(--text); text-decoration: none; display: block; margin-bottom: 12px; }
+  nav a { display: block; color: var(--dim); text-decoration: none; padding: 3px 0; }
+  nav a:hover { color: var(--accent); }
+  nav .sep { margin: 12px 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); }
+  main { min-width: 0; }
+  h1 { font-size: 30px; margin: 0 0 6px; letter-spacing: -.01em; }
+  h2 { font-size: 22px; margin: 44px 0 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+  h3 { font-size: 16px; margin: 24px 0 6px; }
+  p, li { max-width: 70ch; }
+  .lead { color: var(--dim); font-size: 18px; margin-top: 0; }
+  code, pre { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 14px; }
+  code { background: var(--code-bg); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+  pre { background: var(--code-bg); color: var(--code); border: 1px solid var(--line); border-radius: 8px;
+        padding: 12px 14px; overflow-x: auto; margin: 10px 0; }
+  pre code { background: none; border: 0; padding: 0; }
+  .c { color: var(--dim); }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 15px; display: block; overflow-x: auto; }
+  th, td { text-align: left; padding: 6px 12px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--dim); font-weight: 600; }
+  td:first-child { white-space: nowrap; }
+  .note { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--accent);
+          border-radius: 6px; padding: 10px 14px; margin: 14px 0; max-width: 70ch; }
+  .note.warn { border-left-color: #d97706; }
+  kbd { font: 13px ui-monospace, Consolas, monospace; border: 1px solid var(--line); border-bottom-width: 2px;
+        border-radius: 4px; padding: 0 5px; background: var(--panel); }
+  a { color: var(--accent); }
+  .tip { color: var(--ok); }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav aria-label="Contents">
+  <a class="brand" href="#top">PolyShell docs</a>
+  <a href="#start">Get started</a>
+  <a href="#how">How it works</a>
+  <a href="#translate">Translating commands</a>
+  <a href="#sentences">Plain sentences</a>
+  <a href="#scripts">Running script files</a>
+  <a href="#convert">Converting scripts</a>
+  <a href="#cd">Smart <code>cd</code></a>
+  <a href="#editing">Typing and keys</a>
+  <a href="#demos">Demos</a>
+  <a href="#guide">Language guide</a>
+  <div class="sep">Setup</div>
+  <a href="#look">Look and feel</a>
+  <a href="#config">Configuration</a>
+  <a href="#update">Updating</a>
+  <a href="#flags">Command line flags</a>
+  <div class="sep">More</div>
+  <a href="#limits">What is not translated</a>
+  <a href="#trouble">Troubleshooting</a>
+  <a href="#cheat">Cheat sheet</a>
+  <p style="margin-top:16px"><a href="/">Back to the website</a></p>
+</nav>
+
+<main id="top">
+<h1>PolyShell</h1>
+<p class="lead">One prompt for Bash and PowerShell. Type either one; PolyShell runs it on your machine.</p>
+
+<h2 id="start">Get started</h2>
+<ol>
+  <li>Download <code>polyshell.exe</code> from the <a href="/">website</a> (Download tab) and start it. On Linux or macOS, build it from source (<code>update --build</code>).</li>
+  <li>Type a command, in whichever shell you know: <code>ls -la</code> or <code>Get-ChildItem</code>. Both work everywhere.</li>
+  <li>Type <code>demo</code> for a short guided tour, or <code>help</code> for a one-screen summary.</li>
+  <li>Leave with <kbd>Ctrl</kbd>+<kbd>D</kbd> or <code>exit</code>.</li>
+</ol>
+<pre><code>polyshell&gt; ls -la                     <span class="c"># Bash, runs on Windows too</span>
+polyshell&gt; Get-Content a.txt          <span class="c"># PowerShell, runs on Linux/macOS too</span>
+polyshell&gt; list files                 <span class="c"># plain English</span></code></pre>
+
+<h2 id="how">How it works</h2>
+<p>PolyShell is a translator, not a new shell language. It has no AI and needs no internet: it works from fixed rules, so the same input always gives the same output.</p>
+<ol>
+  <li><b>Detect.</b> Each line is checked: is it Bash, PowerShell, or neutral (like <code>git status</code>)?</li>
+  <li><b>Translate.</b> Only if the line is foreign to your machine's own shell. On Windows a Bash line becomes PowerShell; on Linux/macOS a PowerShell line becomes Bash. Native lines pass through unchanged.</li>
+  <li><b>Run.</b> The result runs in a persistent background shell, so <code>cd</code>, variables and functions stay alive between lines.</li>
+  <li><b>Show.</b> A grey line under the command (the "card") shows what was actually run, so you learn the other dialect while you work.</li>
+</ol>
+<p>Use <code>--to=powershell</code> or <code>--to=bash</code> (see <a href="#flags">flags</a>) to pin one direction instead of auto-detecting.</p>
+
+<h2 id="translate">Translating commands</h2>
+<p>Hundreds of everyday commands, flags, pipes, redirects, variables, loops, <code>if</code>, functions, heredocs and command substitution are covered. Examples:</p>
+<table>
+  <tr><th>You type (Bash)</th><th>PolyShell runs (PowerShell)</th></tr>
+  <tr><td><code>ls -la</code></td><td><code>Get-ChildItem -Force</code></td></tr>
+  <tr><td><code>grep -r TODO .</code></td><td><code>Select-String -Pattern TODO -Path . -Recurse</code></td></tr>
+  <tr><td><code>echo hi &gt; a.txt &amp;&amp; cat a.txt</code></td><td>writes the file, then prints it</td></tr>
+  <tr><td><code>ps aux | grep chrome</code></td><td>process list filtered for chrome</td></tr>
+  <tr><td><code>export NAME=x</code></td><td><code>$env:NAME = "x"</code></td></tr>
+  <tr><td><code>for f in *.txt; do ... done</code></td><td><code>foreach</code> loop (multi-line blocks work)</td></tr>
+</table>
+<p>The other way round works too: <code>Get-ChildItem | Select-Object -First 3</code> becomes <code>ls | head -n 3</code> on Linux/macOS.</p>
+<p>Package managers are mapped as well (<code>apt</code>, <code>brew</code>, <code>winget</code>, including common package names such as <code>Git.Git</code> to <code>git</code>).</p>
+<p>Tools that exist on both sides (<code>git</code>, <code>docker</code>, <code>npm</code>, <code>python</code>, ...) are simply passed through.</p>
+<div class="note"><b>Multi-line input.</b> If a line opens a <code>for</code>, <code>if</code>, <code>while</code>, function, heredoc or quote, PolyShell shows a <code>&gt;</code> prompt and collects more lines (two blank lines stop it), then runs the whole block.</div>
+<div class="note"><b>Extra shortcuts.</b> <code>!!</code> repeats the last line, <code>sudo !!</code> repeats it with sudo, <code>history</code> shows the last 20 lines, <code>clear</code> / <code>cls</code> clears the screen, <code>a -&gt; b</code> is accepted as a pipe.</div>
+
+<h2 id="sentences">Plain sentences</h2>
+<p>You do not need to know any shell. These sentences work in English and German. Type <code>help words</code> for the full list.</p>
+<table>
+  <tr><th>Say</th><th>Does</th></tr>
+  <tr><td><code>where am i</code></td><td>shows the current folder</td></tr>
+  <tr><td><code>list files</code> / <code>list files in src</code></td><td>lists a folder</td></tr>
+  <tr><td><code>read notes.txt</code></td><td>prints a file</td></tr>
+  <tr><td><code>copy a.txt to b.txt</code></td><td>copies</td></tr>
+  <tr><td><code>move a.txt to docs</code></td><td>moves</td></tr>
+  <tr><td><code>rename a.txt to b.txt</code></td><td>renames</td></tr>
+  <tr><td><code>delete old.log</code></td><td>deletes</td></tr>
+  <tr><td><code>make folder build</code></td><td>creates a folder</td></tr>
+  <tr><td><code>create file todo.txt</code></td><td>creates an empty file</td></tr>
+  <tr><td><code>find error in app.log</code></td><td>searches text in a file</td></tr>
+  <tr><td><code>count lines in notes.txt</code></td><td>counts lines</td></tr>
+  <tr><td><code>go to src</code></td><td>changes folder</td></tr>
+  <tr><td><code>say hello</code></td><td>prints a word</td></tr>
+</table>
+<p>German: <code>zeige dateien</code>, <code>lies notes.txt</code>, <code>kopiere a.txt nach b.txt</code>, <code>erstelle ordner build</code>, <code>wo bin ich</code>, <code>gehe nach src</code>, ...</p>
+
+<h2 id="scripts">Running script files</h2>
+<p>Type the name of a script and PolyShell starts it with the right program, chosen by the extension:</p>
+<pre><code>build.ps1      <span class="c"># PowerShell</span>
+run.sh         <span class="c"># bash</span>
+tool.py        <span class="c"># python</span></code></pre>
+<p>If the needed interpreter is not on your PATH you get a clear message instead of a cryptic error. <kbd>Tab</kbd> completes script and file names.</p>
+
+<h2 id="convert">Converting whole scripts</h2>
+<p>From the normal command line (not inside PolyShell):</p>
+<pre><code>polyshell --convert deploy.sh              <span class="c"># writes deploy.ps1</span>
+polyshell --convert build.ps1              <span class="c"># writes build.sh</span>
+polyshell --convert x.txt --to=bash -o y.sh</code></pre>
+<p>The direction is picked from the extension (<code>.sh</code>, <code>.bash</code>, <code>.zsh</code> to PowerShell; <code>.ps1</code> to Bash) or from <code>--to=</code>. Empty lines stay; PolyShell tells you how many lines did not change so you know where to look. Multi-line blocks (<code>if/fi</code>, <code>for/done</code>) in files are not joined, so check those by hand.</p>
+
+<h2 id="cd">Smart <code>cd</code></h2>
+<p>Type <code>cd NAME</code> for a folder that is not right here and PolyShell finds it on your disk. One match is used directly; several are listed and you pick by number. The first search scans your drives once; the result is cached in <code>~/.polyshell_dirs</code>.</p>
+<pre><code>polyshell&gt; cd WebApps
+polyshell&gt; cd --reindex      <span class="c"># scan again after creating new folders</span></code></pre>
+<p>Limit the search with <code>index_root=</code> lines in your <a href="#config">config</a>.</p>
+
+<h2 id="editing">Typing and keys</h2>
+<table>
+  <tr><th>Key</th><th>What it does</th></tr>
+  <tr><td><kbd>Tab</kbd></td><td>completes commands, script names, paths; shows choices if several fit</td></tr>
+  <tr><td><kbd>Up</kbd> / <kbd>Down</kbd></td><td>history; searches by what you already typed</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>Left</kbd> / <kbd>Right</kbd></td><td>jump by word</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>W</kbd> / <kbd>U</kbd> / <kbd>K</kbd></td><td>delete word / to start / to end</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>L</kbd></td><td>clear the screen</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>C</kbd></td><td>stop the running command (PolyShell stays open)</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>D</kbd></td><td>quit</td></tr>
+</table>
+<p>While you type, commands, flags, strings and operators are coloured so mistakes show early.</p>
+
+<h2 id="demos">Demos</h2>
+<h3>Guided tour</h3>
+<p><code>demo</code> shows 7 short steps that explain the idea.</p>
+<h3>Everyday workloads</h3>
+<p><code>demo list</code> shows seven realistic days of work. Each runs in its own temporary folder and cleans up afterwards.</p>
+<table>
+  <tr><th>Name</th><th>Covers</th></tr>
+  <tr><td>dev-day</td><td>scaffold, edit, search, git, logs, cleanup</td></tr>
+  <tr><td>ops-day</td><td>multi-line blocks, heredocs, substitution, functions</td></tr>
+  <tr><td>log-day</td><td>find errors, count per hour/status, extract fields</td></tr>
+  <tr><td>csv-day</td><td>CSV in, numbers out</td></tr>
+  <tr><td>backup-day</td><td>organise, rename, copy, back up, clean</td></tr>
+  <tr><td>git-day</td><td>branch, change, merge, inspect</td></tr>
+  <tr><td>build-day</td><td>env vars, functions, loops, archives, checksums</td></tr>
+</table>
+<pre><code>demo build-day          <span class="c"># run it, show every step</span>
+demo build-day play     <span class="c"># same, typed out character by character</span>
+demo build-day step     <span class="c"># waits for Enter at every step (q stops)</span></code></pre>
+<p>Steps that need a tool you do not have (git, node, npm, python) are skipped with a note. The website's <em>Workloads</em> tab plays the same demos in the browser.</p>
+
+<h2 id="guide">Language guide</h2>
+<p><code>guide</code> answers "which programming language fits my project?" with five questions and a fixed score table, no AI:</p>
+<ol>
+  <li>What is the project (website, backend, phone app, desktop, game, data, script, low-level, learning)?</li>
+  <li>One follow-up question for that kind of project (for example iPhone, Android or both).</li>
+  <li>What matters most: quick result, speed, maintainability, or libraries and jobs?</li>
+  <li>How much programming have you done?</li>
+  <li>Which language do you already know?</li>
+</ol>
+<p>You get the top three with a starting framework and reasons. Score = fit to the project &times; 3 + strength on your priority &times; 2 + beginner-friendliness + follow-up bonus + a bonus for what you already know. The same answers always give the same result. It is a rule of thumb, not a verdict: a language you know and enjoy often beats a "better" one. Answer with numbers; <code>q</code> stops.</p>
+
+<h2 id="look">Look and feel</h2>
+<table>
+  <tr><th>Command</th><th>Does</th></tr>
+  <tr><td><code>theme</code></td><td>lists themes: <code>night</code> (default), <code>paper</code> (bright terminals), <code>mono</code> (no colours); <code>theme paper</code> switches and saves it in <code>~/.polyshell_theme</code></td></tr>
+  <tr><td><code>cards on|off</code></td><td>shows or hides the grey "what I ran" line</td></tr>
+  <tr><td><code>terminal-profile</code></td><td>installs a PolyShell profile (look and starting command) in Windows Terminal</td></tr>
+</table>
+<p>Typed-out animations (demo play, the help text) only run in a real terminal; set <code>POLYSHELL_NO_ANIM=1</code> to turn them off.</p>
+
+<h2 id="config">Configuration</h2>
+<p>All optional. Files live in your home folder.</p>
+<h3><code>~/.polyshellrc</code></h3>
+<pre><code># comment
+alias ll=ls -la
+alias gs=git status
+direction=powershell     <span class="c"># or bash; leave out for auto-detect</span>
+verbose=true             <span class="c"># always show the "what I ran" line</span>
+index_root=D:\Projects   <span class="c"># where smart cd looks (repeatable)</span></code></pre>
+<h3><code>~/.polyshell_mappings.json</code> and <code>polyshell_mappings.json</code></h3>
+<p>Add or override command translations (Bash to PowerShell and back). The file next to where you start PolyShell is read first, then the one in your home folder, which wins.</p>
+<h3>Files PolyShell writes</h3>
+<table>
+  <tr><td><code>~/.polyshell_theme</code></td><td>chosen theme</td></tr>
+  <tr><td><code>~/.polyshell_dirs</code></td><td>folder index for smart <code>cd</code></td></tr>
+  <tr><td><code>~/.polyshell_unknown.log</code></td><td>commands or flags PolyShell translated badly (<code>unknown-log</code> shows it). Useful to report gaps.</td></tr>
+</table>
+
+<h2 id="update">Updating</h2>
+<pre><code>update            <span class="c"># download the newest polyshell.exe from the website</span>
+update --build    <span class="c"># build from the source folder instead (needs CMake + a C++ compiler)</span></code></pre>
+<p><code>update</code> compares a SHA-256 hash first, so it says "already the newest" when nothing changed. A new file is checked against its published hash before it replaces the old one; on a mismatch nothing changes. The old exe is kept as <code>.old</code>, and PolyShell restarts itself. <code>polyshell --update</code> does the same from the normal command line.</p>
+
+<h2 id="flags">Command line flags</h2>
+<table>
+  <tr><th>Flag</th><th>Does</th></tr>
+  <tr><td><code>--to=powershell</code> (<code>ps</code>)</td><td>always treat input as Bash and translate to PowerShell</td></tr>
+  <tr><td><code>--to=bash</code> (<code>sh</code>)</td><td>always treat input as PowerShell and translate to Bash</td></tr>
+  <tr><td><code>--auto</code></td><td>auto-detect each line (the default)</td></tr>
+  <tr><td><code>--dry-run</code></td><td>only show the translation, run nothing</td></tr>
+  <tr><td><code>--verbose</code>, <code>-v</code></td><td>always show the grey "what I ran" line</td></tr>
+  <tr><td><code>--convert FILE</code> [<code>-o OUT</code>]</td><td>convert a script file, see <a href="#convert">above</a></td></tr>
+  <tr><td><code>--update</code> [<code>--build</code>]</td><td>update, then exit</td></tr>
+</table>
+
+<h2 id="limits">What is not translated</h2>
+<p>PolyShell aims for "good enough for daily work", not 100%. Deliberately left out:</p>
+<ul>
+  <li>Bash: <code>trap</code>, <code>getopts</code>, special function syntax, process substitution <code>&lt;(...)</code>, <code>select</code> loops.</li>
+  <li>PowerShell: <code>Compare-Object</code>, complex script blocks in <code>Where-Object</code> / <code>ForEach-Object</code>, <code>Get-Service</code> to Bash, .NET calls, classes and modules.</li>
+  <li><code>Test-Path</code> becomes <code>test -e</code>, which gives an exit code instead of True/False.</li>
+  <li>macOS and zsh were tested by rules only, not on a real Mac.</li>
+</ul>
+<div class="note warn">Unknown commands are passed to the shell unchanged. If something fails, look at the grey card to see what was run, then try <code>unknown-log</code>.</div>
+
+<h2 id="trouble">Troubleshooting</h2>
+<table>
+  <tr><th>Problem</th><th>Try</th></tr>
+  <tr><td>Strange characters like <code>Ôçä</code></td><td>Use Windows Terminal, or run <code>terminal-profile</code>. PolyShell switches the console to UTF-8 on start.</td></tr>
+  <tr><td>Colours look wrong on a bright background</td><td><code>theme paper</code></td></tr>
+  <tr><td><code>cd NAME</code> does not find a new folder</td><td><code>cd --reindex</code></td></tr>
+  <tr><td><code>update</code> cannot download</td><td>Switch off a VPN, check your connection, or use <code>update --build</code>.</td></tr>
+  <tr><td>Script says an interpreter is missing</td><td>Install it (python, bash, pwsh) and make sure it is on PATH.</td></tr>
+  <tr><td>A translation is wrong or missing</td><td>Add your own mapping in <code>~/.polyshell_mappings.json</code>, and check <code>unknown-log</code>.</td></tr>
+</table>
+
+<h2 id="cheat">Cheat sheet</h2>
+<table>
+  <tr><td><code>demo</code></td><td>guided tour</td></tr>
+  <tr><td><code>demo list</code> / <code>demo NAME [play|step]</code></td><td>everyday workloads</td></tr>
+  <tr><td><code>guide</code></td><td>pick a programming language</td></tr>
+  <tr><td><code>help</code> / <code>help words</code></td><td>short help / all plain sentences</td></tr>
+  <tr><td><code>theme [name]</code></td><td>colours</td></tr>
+  <tr><td><code>cards on|off</code></td><td>"what I ran" line</td></tr>
+  <tr><td><code>terminal-profile</code></td><td>Windows Terminal profile</td></tr>
+  <tr><td><code>update [--build]</code></td><td>get the newest version</td></tr>
+  <tr><td><code>unknown-log</code></td><td>gaps in translation</td></tr>
+  <tr><td><code>cd --reindex</code></td><td>rescan folders</td></tr>
+  <tr><td><code>!!</code> / <code>sudo !!</code> / <code>history</code> / <code>clear</code></td><td>repeat, repeat as sudo, last 20 lines, clear</td></tr>
+  <tr><td><code>exit</code> / <kbd>Ctrl</kbd>+<kbd>D</kbd></td><td>quit</td></tr>
+</table>
+</main>
+</div>
+</body>
+</html>

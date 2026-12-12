@@ -1,0 +1,27 @@
+# Dependencies & build output (installed/built fresh inside the image)
+node_modules/
+dist/
+
+# Version control
+.git/
+.gitignore
+
+# Env & secrets (never bake these into an image layer)
+.env
+.env.*
+*.pem
+*.key
+
+# Editor/OS cruft
+.vs/
+.vscode/
+.DS_Store
+*.user
+
+# Logs
+npm-debug.log*
+*.log
+
+# Misc
+*.tar
+README.md
