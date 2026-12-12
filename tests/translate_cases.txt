@@ -664,3 +664,4 @@ b2p	touch bla; code !$	if (Test-Path "bla") { (Get-Item "bla").LastWriteTime = G
 b2p	touch "my file"; code $_	if (Test-Path "my file") { (Get-Item "my file").LastWriteTime = Get-Date } else { New-Item -ItemType File "my file" | Out-Null } ; code "my file"
 b2p	mcd bla	New-Item -ItemType Directory -Force -Path "bla" | Out-Null; Set-Location "bla"
 b2p	cat bla then cat bla2	Get-Content "bla" && Get-Content "bla2"
+b2p	add_to_file "more" notes.txt	Add-Content -Path "notes.txt" -Value "more"
