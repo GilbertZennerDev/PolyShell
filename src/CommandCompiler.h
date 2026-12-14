@@ -20,6 +20,6 @@ std::string getCompilerPath();
 
 int setupCompiler();
 
-int runMake(const std::vector<std::string>& args);
+int runMake(const std::vector<std::string>& args, const std::string& dir = "");
 
 std::string getMakePath();

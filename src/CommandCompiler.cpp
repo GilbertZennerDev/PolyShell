@@ -232,7 +232,7 @@ std::string getMakePath() {
     return "";
 }
 
-int runMake(const std::vector<std::string>& args) {
+int runMake(const std::vector<std::string>& args, const std::string& dir) {
     std::string makePath = getMakePath();
 
     if (makePath.empty()) {
@@ -273,5 +273,11 @@ int runMake(const std::vector<std::string>& args) {
     }
 
     std::cout << "🔨 Running: " << cmd.str() << "\n" << std::endl;
-    return std::system(cmd.str().c_str());
+
+    std::error_code ec;
+    std::filesystem::path before = std::filesystem::current_path(ec);
+    if (!dir.empty()) std::filesystem::current_path(dir, ec);
+    int rc = std::system(cmd.str().c_str());
+    if (!before.empty()) std::filesystem::current_path(before, ec);
+    return rc;
 }

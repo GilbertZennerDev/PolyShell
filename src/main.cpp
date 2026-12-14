@@ -2064,7 +2064,7 @@ int main(int argc, char** argv) {
         if (line == "make" || line.rfind("make ", 0) == 0 || line.rfind("make\t", 0) == 0) {
             std::string args = trimBlanks(line.substr(4));
             std::vector<std::string> argList = splitQuoted(args);
-            runMake(argList);
+            runMake(argList, currentDir);
             continue;
         }
         if (line == "jobs" || line.rfind("jobs ", 0) == 0) {
