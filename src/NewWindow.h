@@ -21,4 +21,6 @@ std::string commandLine(const std::vector<std::string>& argv);
 
 bool launch(const Request& req, std::string& error);
 
+bool launchDetached(const std::vector<std::string>& argv, const std::string& dir, std::string& error);
+
 }

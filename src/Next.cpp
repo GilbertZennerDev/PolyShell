@@ -54,7 +54,7 @@ std::string normalize(const std::string& line) {
 // PolyShell's own commands and the number shortcuts are not "work", so they never count.
 bool isOwnCommand(const std::string& head, const std::string& whole) {
     static const std::set<std::string> own = {"next",  "hints",  "history", "help",   "ideas",   "demo",   "guide",
-                                              "theme", "cards",  "clean",   "jobs",   "update",  "clear",  "cls",
+                                              "theme", "cards",  "clean",   "jobs",   "update",  "gui",    "clear",  "cls",
                                               "exit",  "quit",   "clear-host", "!!", "unknown-log", "terminal-profile",
                                               "wizard"};
     if (own.count(toLower(head))) return true;

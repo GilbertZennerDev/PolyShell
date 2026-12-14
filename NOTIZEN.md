@@ -42,3 +42,5 @@
 8. Beim Schließen mit laufendem Befehl kommt eine Rückfrage
 9. Klick auf eine getippte Zeile setzt sie wieder in die Eingabe
 10. F1 zeigt alle Tastenkürzel (Test-Flag: --help-window mit --screenshot)
+
+**Befehl `gui` (2026-12-14):** im PolyShell-Terminal `gui` (oder `window`) tippen, dann öffnet sich polyshell-gui losgelöst im aktuellen Ordner (Flag `--dir=PFAD`). Gesucht wird neben der polyshell-Exe, dann in build-gui\Release usw. Gefunden nichts: Hinweis mit dem cmake-Befehl.

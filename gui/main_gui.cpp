@@ -604,6 +604,8 @@ int main(int argc, char** argv) {
     applyStyle();
 
     std::string startDir;
+    for (int i = 1; i < argc; ++i)
+        if (std::strncmp(argv[i], "--dir=", 6) == 0) startDir = argv[i] + 6;
     std::vector<std::unique_ptr<Pane>> panes;
     int nextId = 1;
     panes.push_back(std::make_unique<Pane>(nextId++, startDir));

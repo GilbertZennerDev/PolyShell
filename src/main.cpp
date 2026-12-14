@@ -859,6 +859,7 @@ bool printCommandHelp(const std::string& name) {
         {"theme", "theme", "Changes the colours."},
         {"cards", "cards on|off", "Shows or hides the grey 'what I ran' line."},
         {"update", "update", "Rebuilds polyshell.exe from the source folder."},
+        {"gui", "gui", "Opens the PolyShell window (terminals side by side + thought map) in this folder."},
         {"restart", "restart", "Closes this PolyShell and starts a fresh one in the same folder."},
         {"demo", "demo | demo list", "Guided tour; 'demo list' shows the everyday workloads."},
         {"guide", "guide", "Asks a few questions and tells which programming language fits (no AI)."},
@@ -1707,6 +1708,33 @@ int main(int argc, char** argv) {
             restart.want = !restart.exe.empty();
             if (restart.want) { std::cout << "polyshell: restarting...\n"; break; }
             std::cout << "polyshell: cannot find my own program\n";
+            continue;
+        }
+        if (line == "gui" || line == "window") {
+            namespace fs = std::filesystem;
+            const std::string exeName = "polyshell-gui"
+#if defined(_WIN32)
+                                        ".exe"
+#endif
+                ;
+            std::string self = selfExePath(argv[0]);
+            std::vector<fs::path> cands;
+            if (!self.empty()) cands.push_back(fs::path(self).parent_path() / exeName);
+            for (const char* d : {"build-gui/Release", "build-gui", "build/Release", "build"})
+                cands.push_back(fs::path(POLYSHELL_SOURCE_DIR) / d / exeName);
+            std::string gui;
+            for (const auto& c : cands) {
+                std::error_code ec;
+                if (fs::exists(c, ec)) { gui = c.string(); break; }
+            }
+            if (gui.empty()) {
+                std::cout << "  polyshell-gui not found. Build it: cmake -S . -B build-gui -DPOLYSHELL_GUI=ON && cmake --build build-gui --config Release --target polyshell-gui\n";
+                continue;
+            }
+            std::string where = currentDir.empty() ? fs::current_path().string() : currentDir;
+            std::string err;
+            if (newwin::launchDetached({gui, "--dir=" + where}, where, err)) std::cout << "  Window opened.\n";
+            else std::cout << "  polyshell: " << err << "\n";
             continue;
         }
         if (line == "update" || line == "--update" || line == "update --build" || line == "--update --build") {

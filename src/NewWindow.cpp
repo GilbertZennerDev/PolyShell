@@ -121,4 +121,33 @@ bool launch(const Request& req, std::string& error) {
 #endif
 }
 
+bool launchDetached(const std::vector<std::string>& argv, const std::string& dir, std::string& error) {
+#if defined(_WIN32)
+    STARTUPINFOA si{};
+    si.cb = sizeof(si);
+    PROCESS_INFORMATION pi{};
+    std::string buf = commandLine(argv);
+    if (!CreateProcessA(nullptr, buf.data(), nullptr, nullptr, FALSE, DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP, nullptr,
+                        dir.empty() ? nullptr : dir.c_str(), &si, &pi)) {
+        error = "could not start (error " + std::to_string(GetLastError()) + ")";
+        return false;
+    }
+    CloseHandle(pi.hThread);
+    CloseHandle(pi.hProcess);
+    return true;
+#else
+    pid_t pid = fork();
+    if (pid < 0) { error = "fork failed"; return false; }
+    if (pid == 0) {
+        setsid();
+        std::vector<char*> args;
+        for (auto& a : argv) args.push_back(const_cast<char*>(a.c_str()));
+        args.push_back(nullptr);
+        execvp(args[0], args.data());
+        _exit(127);
+    }
+    return true;
+#endif
+}
+
 }  // namespace newwin
