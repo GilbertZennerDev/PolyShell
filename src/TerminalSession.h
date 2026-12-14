@@ -34,8 +34,12 @@ public:
 
 private:
     void workLoop();
-    void runOne(const std::string& line);
+    void runOne(const std::string& typed);
     void emit(const std::string& text);
+    std::string runOwn(const std::string& line, const std::string& answer);
+    void refreshCwd();
+
+    std::string prevDir_, lastLine_, pendingOwn_;
 
     ShellBackend backend_;
     std::mutex mu_;

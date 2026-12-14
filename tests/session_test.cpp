@@ -65,6 +65,43 @@ int main() {
     check(t.waitIdle(30000), "terminal works after an interrupt");
     check(has(t.plainOutput(), "alive"), "shell was restarted");
 
+    // Own commands go through polyshell.exe --once=...
+    t.submit("cd ..");
+    check(t.waitIdle(20000) && fs::equivalent(t.cwd(), dir), "cd .. works");
+    t.submit("cd -");
+    check(t.waitIdle(20000) && fs::equivalent(t.cwd(), dir / "sub"), "cd - goes back: [" + t.cwd() + "]");
+    t.submit("cd ..");
+    t.submit("cd sub");
+    check(t.waitIdle(30000) && fs::equivalent(t.cwd(), dir / "sub"), "cd NAME of a local folder");
+
+    struct Own { const char* line; const char* expect; };
+    const Own owns[] = {
+        {"lorem 5", ""},          {"pw", ""},          {"genpw", ""},       {"history", ""},    {"help", ""},
+        {"theme", ""},            {"explain ls -la", ""}, {"alias", ""},    {"jobs", ""},       {"exec list", ""},
+        {"demo list", ""},        {"guide", ""},       {"next", ""},        {"goals", ""},      {"compare", ""},
+        {"rmnm", ""},             {"hints on", ""},    {"hints off", ""},   {"cd --reindex", ""}, {"go", ""},
+        {"cd --alias", ""},
+    };
+    for (const Own& o : owns) {
+        t.submit("clear");
+        t.submit(o.line);
+        check(t.waitIdle(180000), std::string("own command finishes: ") + o.line);
+        std::string p = t.plainOutput();
+        check(has(p, std::string("> ") + o.line), std::string("own command echoed: ") + o.line);
+        check(!has(p, "nicht gefunden") && !has(p, "is not recognized") && !has(p, "not found"),
+              std::string("own command is not an unknown command: ") + o.line + " -> " + p);
+        check(t.lastExitCode() == 0 || std::string(o.line) == "compare" || std::string(o.line) == "rmnm" || std::string(o.line) == "cd --alias" ||
+                  std::string(o.line) == "go",
+              std::string("own command exit code 0: ") + o.line);
+    }
+    t.submit("clear");
+    t.submit("lorem 3");
+    check(t.waitIdle(60000) && t.plainOutput().size() > 20, "lorem prints text: [" + t.plainOutput() + "]");
+    t.submit("cd --reindex");
+    check(t.waitIdle(180000) && !has(t.plainOutput(), "exit"), "cd --reindex runs");
+    t.submit("cd sub");
+    check(t.waitIdle(60000), "cd after reindex");
+
     t.shutdown();
     t.submit("Write-Output nope");
     check(!has(t.plainOutput(), "> Write-Output nope"), "nothing runs after shutdown");

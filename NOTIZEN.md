@@ -44,3 +44,8 @@
 10. F1 zeigt alle Tastenkürzel (Test-Flag: --help-window mit --screenshot)
 
 **Befehl `gui` (2026-12-14):** im PolyShell-Terminal `gui` (oder `window`) tippen, dann öffnet sich polyshell-gui losgelöst im aktuellen Ordner (Flag `--dir=PFAD`). Gesucht wird neben der polyshell-Exe, dann in build-gui\Release usw. Gefunden nichts: Hinweis mit dem cmake-Befehl.
+
+## Eigene Befehle im Fenster (2026-12-14)
+- Das Fenster schickt PolyShell-eigene Befehle (cd --reindex, cd NAME mit Zahlenwahl, cd --alias, go, lorem, pw, history, help, theme, explain, ...) an `polyshell.exe --once="ZEILE" --once-cwd=DATEI`.
+- Die Datei sagt der Sitzung den neuen Ordner. `cd -` und `!!` macht die Sitzung selbst.
+- Test: tests/session_test.cpp geht alle eigenen Befehle durch, tests/gui_core_test.cpp prueft isOwnCommand. Exe wird per POLYSHELL_EXE oder neben dem Fenster gesucht.

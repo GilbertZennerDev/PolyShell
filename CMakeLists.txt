@@ -157,6 +157,8 @@ add_executable(session_test tests/session_test.cpp src/TerminalSession.cpp src/L
     src/ShellBackend.cpp src/Translator.cpp src/CommandMap.cpp src/NativeCommands.cpp src/Phrases.cpp
     src/MappingConfig.cpp src/Config.cpp src/CommandClean.cpp src/SyntaxDetect.cpp)
 target_include_directories(session_test PRIVATE src)
+target_compile_definitions(session_test PRIVATE POLYSHELL_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+add_dependencies(session_test polyshell)
 target_link_libraries(session_test PRIVATE Threads::Threads)
 add_test(NAME session COMMAND session_test)
 set_tests_properties(session PROPERTIES TIMEOUT 240)

@@ -13,7 +13,17 @@ static void check(bool ok, const std::string& what) {
     if (!ok) { ++failures; std::cout << "FAIL: " << what << "\n"; }
 }
 
+static void ownChecks() {
+    for (const char* l : {"cd --reindex", "cd --alias", "cd Farm", "go", "lorem 5", "pw", "history", "help", "theme", "explain ls", "alias", "jobs", "hints on"})
+        check(isOwnCommand(l), std::string("own command: ") + l);
+    for (const char* l : {"cd ..", "cd ~", "cd /tmp", "cd -", "ls", "go build", "echo hi", "hints", "cd C:\\x"})
+        check(!isOwnCommand(l), std::string("not an own command: ") + l);
+    check(routeLine("cd --reindex").action == Routed::Action::Own, "route: cd --reindex is Own");
+    check(routeLine("go Farm").action == Routed::Action::Own, "route: go Farm becomes cd Farm (Own)");
+}
+
 int main() {
+    ownChecks();
     // router
     check(routeLine("   ").action == Routed::Action::Nothing, "blank line does nothing");
     check(routeLine("clear").action == Routed::Action::Clear, "clear clears");

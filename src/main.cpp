@@ -69,6 +69,9 @@ struct CliOptions {
     bool dryRun = false;
     bool verbose = false;
     std::string startDir;  // --cwd=DIR: used by "new" so the copy opens in the same folder
+    bool once = false;     // --once=LINE: run one line quietly (the window uses it for PolyShell's own commands)
+    std::string onceLine;
+    std::string onceCwdFile;  // --once-cwd=FILE: the folder after the line is written there
 };
 
 CliOptions parseArgs(int argc, char** argv) {
@@ -81,6 +84,8 @@ CliOptions parseArgs(int argc, char** argv) {
         else if (arg == "--dry-run") opts.dryRun = true;
         else if (arg == "--verbose" || arg == "-v") opts.verbose = true;
         else if (arg.rfind("--cwd=", 0) == 0) opts.startDir = arg.substr(6);
+        else if (arg.rfind("--once=", 0) == 0) { opts.once = true; opts.onceLine = arg.substr(7); }
+        else if (arg.rfind("--once-cwd=", 0) == 0) opts.onceCwdFile = arg.substr(11);
     }
     return opts;
 }
@@ -1385,7 +1390,7 @@ int main(int argc, char** argv) {
     SetConsoleOutputCP(CP_UTF8);
     std::atexit([] { SetConsoleCP(oldInputCp); SetConsoleOutputCP(oldOutputCp); });
 #endif
-    {
+    if (!cli.once) {
         // One line of facts (OS, package manager), one line of how-to.
         std::string facts = env.osName;
         if (!env.distroName.empty()) facts += " (" + env.distroName + ")";
@@ -1395,7 +1400,7 @@ int main(int argc, char** argv) {
                   << paint(Role::Dim, "Bash " + std::string(kSwap) + " PowerShell \xC2\xB7 " + facts) << "\n";
     }
 
-    {
+    if (!cli.once) {
         std::string note = updateMessage(checkForUpdate(POLYSHELL_SOURCE_DIR, POLYSHELL_BUILD_COMMIT));
         if (!note.empty()) std::cout << note << '\n';
     }
@@ -1434,7 +1439,7 @@ int main(int argc, char** argv) {
         },
         initShell);
 
-    std::cout << "  " << (autoMode ? std::string("Type Bash or PowerShell.") : std::string("Translating ") + directionName(direction) + ".")
+    if (!cli.once) std::cout << "  " << (autoMode ? std::string("Type Bash or PowerShell.") : std::string("Translating ") + directionName(direction) + ".")
               << " Ctrl+D quits \xC2\xB7 " << paint(Role::Typed, "demo") << " = tour \xC2\xB7 " << paint(Role::Typed, "help") << " = explainer + wizards\n\n";
     if (cli.dryRun) std::cout << "(dry-run mode: commands are translated but not executed)\n";
 
@@ -1552,7 +1557,13 @@ int main(int argc, char** argv) {
         injected.assign(steps.begin(), steps.end());
     };
 
+    bool onceGiven = false;
     auto nextInput = [&](const std::string& prompt) -> std::optional<std::string> {
+        if (cli.once) {
+            if (onceGiven) return std::nullopt;
+            onceGiven = true;
+            return cli.onceLine;
+        }
         if (!injected.empty()) {
             std::string step = injected.front();
             injected.pop_front();
@@ -2328,5 +2339,9 @@ int main(int argc, char** argv) {
         if (!failed) showHint();
     }
 
+    if (cli.once && !cli.onceCwdFile.empty()) {
+        std::ofstream cwdFile(cli.onceCwdFile, std::ios::binary | std::ios::trunc);
+        cwdFile << currentDir;
+    }
     return 0;
 }
