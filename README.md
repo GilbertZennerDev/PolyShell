@@ -67,6 +67,11 @@ The binary is statically linked (x86-64), so it needs no extra libraries. Tested
 - **`cc` / `compile`:** finds a compiler and builds.
 - **Comfort:** Tab completion, line editor, Ctrl+C stops a running script, separate windows with `new`, VS Code terminal profile.
 
+## Window mode (Windows, optional)
+
+`polyshell-gui` is a window with several terminals side by side and a "what next" sidebar. It colours output, remembers lines (Up/Down), completes names (Tab), stops a running line (Ctrl+C) and queues what you type while it runs. Ctrl+M switches to a thought map: your goal in the middle, every command hangs itself on as a branch, and a plain-language line (`add ...`, `done ...`, `help`) organises it. Everyday comforts: Ctrl+wheel zooms the text, Ctrl+L clears, Alt+1..9 switches terminal, clicking a typed line reuses it, F1 lists all shortcuts, a header chip shows how long a command took or its error code. Build it with `cmake -S . -B build-gui -DPOLYSHELL_GUI=ON`.
+Limits: no full-screen programs (vim, ssh); aliases, `explain` and `theme` as typed commands are only in the console shell for now.
+
 ## Build it yourself (optional)
 
 Only if you want to change the code. You need CMake and a C++ compiler. On Windows:

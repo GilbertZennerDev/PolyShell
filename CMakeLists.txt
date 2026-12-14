@@ -137,6 +137,30 @@ add_executable(lineeditor_test tests/lineeditor_test.cpp src/Theme.cpp src/Confi
 target_include_directories(lineeditor_test PRIVATE src)
 add_test(NAME lineeditor COMMAND lineeditor_test)
 
+# Window core without SDL: line routing, ANSI colours, input history.
+add_executable(gui_core_test tests/gui_core_test.cpp src/LineRouter.cpp src/AnsiBuffer.cpp
+    src/Translator.cpp src/CommandMap.cpp src/NativeCommands.cpp src/Phrases.cpp src/MappingConfig.cpp
+    src/Config.cpp src/CommandClean.cpp src/SyntaxDetect.cpp)
+target_include_directories(gui_core_test PRIVATE src)
+add_test(NAME gui_core COMMAND gui_core_test)
+
+# Thought map (tree + plain-language commands), no UI.
+add_executable(mindmap_test tests/mindmap_test.cpp)
+target_include_directories(mindmap_test PRIVATE src)
+add_test(NAME mindmap COMMAND mindmap_test)
+add_executable(mapcmd_test tests/mapcmd_test.cpp)
+target_include_directories(mapcmd_test PRIVATE src)
+add_test(NAME mapcmd COMMAND mapcmd_test)
+
+# A terminal of the window against a real PowerShell, headless.
+add_executable(session_test tests/session_test.cpp src/TerminalSession.cpp src/LineRouter.cpp src/AnsiBuffer.cpp
+    src/ShellBackend.cpp src/Translator.cpp src/CommandMap.cpp src/NativeCommands.cpp src/Phrases.cpp
+    src/MappingConfig.cpp src/Config.cpp src/CommandClean.cpp src/SyntaxDetect.cpp)
+target_include_directories(session_test PRIVATE src)
+target_link_libraries(session_test PRIVATE Threads::Threads)
+add_test(NAME session COMMAND session_test)
+set_tests_properties(session PROPERTIES TIMEOUT 240)
+
 # Own window with tiled terminals + suggestion sidebar (Dear ImGui + SDL2).
 # Off by default (downloads SDL2/ImGui): cmake -DPOLYSHELL_GUI=ON ..
 option(POLYSHELL_GUI "Build polyshell-gui" OFF)
@@ -152,10 +176,16 @@ if(POLYSHELL_GUI)
         gui/main_gui.cpp
         src/ShellBackend.cpp src/Translator.cpp src/CommandMap.cpp src/NativeCommands.cpp
         src/Phrases.cpp src/MappingConfig.cpp src/Config.cpp src/Next.cpp
+        src/LineRouter.cpp src/AnsiBuffer.cpp src/CommandClean.cpp src/SyntaxDetect.cpp
+        src/TerminalSession.cpp src/Workdir.cpp
         ${imgui_SOURCE_DIR}/imgui.cpp ${imgui_SOURCE_DIR}/imgui_draw.cpp ${imgui_SOURCE_DIR}/imgui_tables.cpp
         ${imgui_SOURCE_DIR}/imgui_widgets.cpp ${imgui_SOURCE_DIR}/backends/imgui_impl_sdl2.cpp
         ${imgui_SOURCE_DIR}/backends/imgui_impl_sdlrenderer2.cpp)
     target_include_directories(polyshell-gui PRIVATE src ${imgui_SOURCE_DIR} ${imgui_SOURCE_DIR}/backends)
     target_compile_definitions(polyshell-gui PRIVATE POLYSHELL_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
     target_link_libraries(polyshell-gui PRIVATE SDL2::SDL2-static SDL2::SDL2main Threads::Threads)
+    # Real window with the dummy video driver: types lines, checks the output.
+    add_test(NAME gui_selftest COMMAND polyshell-gui --selftest)
+    set_tests_properties(gui_selftest PROPERTIES TIMEOUT 120
+        ENVIRONMENT "SDL_VIDEODRIVER=dummy;SDL_RENDER_DRIVER=software")
 endif()
