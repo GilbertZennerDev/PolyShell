@@ -665,3 +665,17 @@ b2p	touch "my file"; code $_	if (Test-Path "my file") { (Get-Item "my file").Las
 b2p	mcd bla	New-Item -ItemType Directory -Force -Path "bla" | Out-Null; Set-Location "bla"
 b2p	cat bla then cat bla2	Get-Content "bla" && Get-Content "bla2"
 b2p	add_to_file "more" notes.txt	Add-Content -Path "notes.txt" -Value "more"
+ph	write hello to console	echo hello
+ph	write "hi there" to console	echo 'hi there'
+ph	save hello to a.txt	echo hello > a.txt
+ph	load notes.txt	cat notes.txt
+ph	change_dir src	cd src
+ph	current_dir	pwd
+ph	file_exists a.txt	test -e a.txt && echo yes || echo no
+ph	append hi to a.txt	echo hi >> a.txt
+ph	search files named "*.log"	find . -name '*.log'
+ph	show first 5 lines of a.txt	head -n 5 a.txt
+ph	show last 5 lines of a.txt	tail -n 5 a.txt
+ph	sort names.txt	sort names.txt
+ph	make deploy.sh runnable	chmod +x deploy.sh
+ph	clear screen	clear

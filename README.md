@@ -65,6 +65,7 @@ The binary is statically linked (x86-64), so it needs no extra libraries. Tested
 - **`demo list`:** 7 everyday jobs (multi-line scripts, loops, `find -exec`) shown step by step.
 - **`guide`:** a few questions, then which programming language fits your project.
 - **`cc` / `compile`:** finds a compiler and builds.
+- **Scripts by name:** `deploy.ps1`, `tool.sh`, `x.py` and `hello.alb` ([albus](https://github.com/GilbertZennerDev) programs) start without naming the interpreter, also via `exec NAME`. albus needs Python and is found through `ALBUS_HOME` (the folder with `albus.py`).
 - **Comfort:** Tab completion, line editor, Ctrl+C stops a running script, separate windows with `new`, VS Code terminal profile.
 
 ## Window mode (Windows, optional)

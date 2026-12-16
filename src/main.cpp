@@ -2122,7 +2122,7 @@ int main(int argc, char** argv) {
                 for (const auto& sub : std::filesystem::directory_iterator(currentDir, hec)) {
                     std::error_code sec;
                     if (!sub.is_directory(sec)) continue;
-                    for (const char* ext : {".ps1", ".sh", ".py", ".js", ".bat", ".cmd"}) {
+                    for (const char* ext : {".ps1", ".sh", ".py", ".js", ".alb", ".bat", ".cmd"}) {
                         std::string cand = wantName.find('.') == std::string::npos ? wantName + ext : wantName;
                         if (std::filesystem::is_regular_file(sub.path() / cand, sec)) { hits.push_back(sub.path().filename().string() + "/" + cand); break; }
                     }

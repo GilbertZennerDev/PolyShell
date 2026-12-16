@@ -14,7 +14,7 @@ int main() {
     fs::path dir = fs::temp_directory_path() / "polyshell-script-test";
     fs::remove_all(dir);
     fs::create_directories(dir);
-    for (const char* f : {"a.ps1", "b.sh", "c.py", "d.js", "e.bat", "my script.ps1", "f.txt", "G.PS1"})
+    for (const char* f : {"a.ps1", "b.sh", "c.py", "d.js", "e.bat", "my script.ps1", "f.txt", "G.PS1", "hello.alb"})
         std::ofstream(dir / f) << "x\n";
     const std::string d = dir.string();
 
@@ -39,6 +39,10 @@ int main() {
     a = call("e.bat", true);
     check(a && a->command == "cmd /c e.bat", "e.bat -> cmd on Windows");
     check(!call("e.bat", false), "e.bat ignored on unix");
+
+    a = call("hello.alb 1", true);
+    check(a && (a->missing || (a->command.rfind("python \"", 0) == 0 && a->command.find("albus.py\" hello.alb 1") != std::string::npos)),
+          "hello.alb -> python albus.py");
 
     check(!call("f.txt", true), "txt is no script");
     check(!call("missing.ps1", true), "file must exist");

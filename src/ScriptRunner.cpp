@@ -30,6 +30,7 @@ const Launcher kLaunchers[] = {
     {".rb", "ruby", "ruby", false},
     {".php", "php", "php", false},
     {".pl", "perl", "perl", false},
+    {".alb", "python", "python", false},  // albus: the prefix gets albus.py, see interpreterFor
     {".bat", "cmd", "cmd /c", true},
     {".cmd", "cmd", "cmd /c", true},
 };
@@ -56,6 +57,22 @@ bool onPath(const std::string& prog, bool windows) {
     return false;
 }
 
+// albus.py: ALBUS_HOME (folder or the file itself), then a few usual places.
+std::string albusScript() {
+    std::vector<fs::path> cands;
+    if (const char* h = std::getenv("ALBUS_HOME")) {
+        cands.push_back(fs::path(h) / "albus.py");
+        cands.push_back(fs::path(h));
+    }
+    if (const char* home = std::getenv("USERPROFILE")) cands.push_back(fs::path(home) / "albus" / "albus.py");
+    if (const char* home = std::getenv("HOME")) cands.push_back(fs::path(home) / "albus" / "albus.py");
+    cands.push_back(fs::path("C:/Dev/coding-langs/albus/albus.py"));
+    std::error_code ec;
+    for (const auto& c : cands)
+        if (fs::is_regular_file(c, ec)) return c.string();
+    return "";
+}
+
 }  // namespace
 
 std::string interpreterFor(const std::string& ext, bool hostIsWindows) {
@@ -64,6 +81,11 @@ std::string interpreterFor(const std::string& ext, bool hostIsWindows) {
         if (e != l.ext || (l.windowsOnly && !hostIsWindows)) continue;
         std::string prefix = l.prefix;
         if (!hostIsWindows && prefix == "python") prefix = "python3";
+        if (e == ".alb") {
+            std::string albus = albusScript();
+            if (albus.empty()) return "";
+            prefix += " \"" + albus + "\"";
+        }
         return prefix;
     }
     return "";
@@ -152,8 +174,8 @@ std::optional<ScriptCall> scriptCallsIn(const std::string& line, const std::stri
         }
         std::string prog = hit->program;
         if (prog == "python" && !hostIsWindows) prog = "python3";
-        if (!onPath(prog, hostIsWindows)) {
-            if (missing.empty()) missing = hit->program;
+        if (!onPath(prog, hostIsWindows) || (ext == ".alb" && albusScript().empty())) {
+            if (missing.empty()) missing = ext == ".alb" ? "albus (set ALBUS_HOME)" : hit->program;
             out += raw;
             continue;
         }
@@ -210,10 +232,10 @@ std::optional<ScriptCall> scriptCall(const std::string& line, const std::string&
     if (!fs::is_regular_file(p, ec)) return std::nullopt;
 
     ScriptCall out;
-    out.interpreter = hit->program;
+    out.interpreter = ext == ".alb" ? "albus (set ALBUS_HOME)" : hit->program;
     std::string prog = hit->program;
     if (prog == "python" && !hostIsWindows) prog = "python3";
-    if (!onPath(prog, hostIsWindows)) {
+    if (!onPath(prog, hostIsWindows) || (ext == ".alb" && albusScript().empty())) {
         out.missing = true;
         return out;
     }

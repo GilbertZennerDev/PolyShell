@@ -126,7 +126,7 @@ std::vector<std::string> LineEditor::completions(const std::string& buffer) cons
                 std::string ext = entry.path().extension().string();
                 for (char& c : ext) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
                 bool known = false;
-                for (const char* k : {".ps1", ".sh", ".bash", ".zsh", ".py", ".js", ".mjs", ".cjs", ".rb", ".php", ".pl", ".bat", ".cmd"})
+                for (const char* k : {".ps1", ".sh", ".bash", ".zsh", ".py", ".js", ".mjs", ".cjs", ".rb", ".php", ".pl", ".alb", ".bat", ".cmd"})
                     if (ext == k) known = true;
                 std::string stem = entry.path().stem().string();
                 if (known && hasPrefix(stem, prefix)) candidates.push_back(stem);

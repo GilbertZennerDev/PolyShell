@@ -53,6 +53,20 @@ const std::vector<Template>& templates() {
         {"gehe nach {d}", "cd {d}", "", "", "gehe nach src"},
         {"say {t}", "echo {t}", "", "", "say hello"},
         {"sage {t}", "echo {t}", "", "", "sage hallo"},
+        // albus style: the same words as in the albus language (no brackets)
+        {"write {t} to console", "echo {t}", "", "", "write hello to console"},
+        {"save {t} to {f}", "echo {t} > {f}", "", "", "save hello to a.txt"},
+        {"load {f}", "cat {f}", "", "", "load notes.txt"},
+        {"change_dir {d}", "cd {d}", "", "", "change_dir src"},
+        {"current_dir", "pwd", "", "", "current_dir"},
+        {"append {t} to {f}", "echo {t} >> {f}", "", "", "append hi to a.txt"},
+        {"search files named {p}", "find . -name {p}", "", "", "search files named \"*.log\""},
+        {"show first {n} lines of {f}", "head -n {n} {f}", "", "", "show first 5 lines of a.txt"},
+        {"show last {n} lines of {f}", "tail -n {n} {f}", "", "", "show last 5 lines of a.txt"},
+        {"sort {f}", "sort {f}", "", "", "sort names.txt"},
+        {"make {f} runnable", "chmod +x {f}", "", "", "make deploy.sh runnable"},
+        {"clear screen", "clear", "", "", "clear screen"},
+        {"file_exists {f}", "test -e {f} && echo yes || echo no", "", "", "file_exists a.txt"},
     };
     return list;
 }
